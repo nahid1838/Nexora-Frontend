@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexora client
 
-## Getting Started
+Nexora is a marketplace for digital products. This Next.js App Router project currently displays a lightweight starter page. It runs independently of the Express API. No public deployment yet.
 
-First, run the development server:
+## Start locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node.js 24 and npm 11. The local baseline is Node 24.18.1 with npm 11.16.0. Run these commands from this repository in PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use `npm` on macOS or Linux. Run `ci` on a fresh checkout or after lockfile changes. Stop the dev server with Ctrl+C before reinstalling on Windows because native files may be locked.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [localhost:3000](http://localhost:3000). The page lives in `src/app/page.tsx`. The root layout sets metadata and imports the Tailwind stylesheet. Starter rendering uses system fonts and requires no third-party font download.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No environment file is required yet. The optional `.env.example` documents a future server-side API origin. Keep real values in `.env.local`. Never put a secret in a NEXT_PUBLIC variable.
 
-## Learn More
+## Local checks
 
-To learn more about Next.js, take a look at the following resources:
+Run the following commands in order.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server with automatic updates |
+| `npm run lint` | Check code with ESLint |
+| `npm run typecheck` | Check strict TypeScript without emitting JavaScript |
+| `npm run build` | Produce the production build |
+| `npm test` | Run a local HTTP smoke test on a free port |
+| `npm start` | Serve the production build after building |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Type checking generates route types before running TypeScript. The smoke test loads the built app, requests the homepage and checks for a Nexora heading. Rebuild before testing changes.
 
-## Deploy on Vercel
+## Tools
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js, React, React DOM, TypeScript, Tailwind CSS with its Turbopack loader, ESLint and eslint-config-next. The built-in Node test runner needs no extra test library.
