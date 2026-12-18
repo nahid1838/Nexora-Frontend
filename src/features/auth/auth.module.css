@@ -1,0 +1,107 @@
+.shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 45% 1fr;
+  background: #fff;
+  color: #151517;
+}
+.art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(2rem,5vw,6rem);
+  color: white;
+  background: radial-gradient(ellipse at 90% 45%, #6d101e, transparent 53%), #0b0b0d;
+  isolation: isolate;
+}
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: radial-gradient(#ffffff26 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(transparent,black,transparent);
+}
+.emblem {
+  align-self: center;
+  width: 70%;
+  aspect-ratio: 1;
+  background: url("/brand/nexora-mark.svg") center / contain no-repeat;
+  filter: drop-shadow(0 32px 44px #b0002266);
+  transform: rotate(-12deg);
+}
+.art p { font-size: clamp(2rem,3.8vw,5rem); font-weight: 700; line-height: 1.04; letter-spacing: -.06em; }
+.art strong { color: #ff6268; }
+.panel { display: grid; place-items: center; padding: 3rem 1.25rem; }
+.content { width: min(100%,26rem); min-width: 0; }
+.content h1 { font-size: clamp(1.8rem,3vw,2.5rem); line-height: 1.15; font-weight: 750; letter-spacing: -.05em; }
+.content > p, .content footer { margin-top: .75rem; color: #58585f; font-size: .94rem; }
+.content form { display: grid; gap: 1rem; margin-top: 1.75rem; }
+.content label, .content button, .content footer a { font-weight: 600; font-size: .9rem; }
+.content button { cursor: pointer; transition: background .2s; }
+.content button:disabled { opacity: .65; cursor: wait; }
+.field { position: relative; margin-top: .35rem; }
+.field input { width: 100%; border-radius: .7rem; padding: .8rem 1rem; border: 1px solid #aaaab3; }
+.field input[name=password] { padding-right: 4.5rem; }
+.field button { position: absolute; inset: 0 .9rem 0 auto; font-size: .8rem; }
+.shell :focus-visible { outline: 3px solid #e23744; outline-offset: 3px; }
+.content small { display: block; margin-top: .35rem; color: #5a5a64; }
+.content small:empty { display: none; }
+.content .error { color: #ad101a; font-size: .875rem; }
+.primary, .google { width: 100%; padding: .9rem; border-radius: .75rem; margin-top: .6rem; }
+.primary { background: #c11622; color: white; }
+.primary span { margin-left: .6rem; }
+.primary:hover { background: #a10a16; }
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  color: #65656e;
+  font-size: .85rem;
+}
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e4e4e7;
+}
+.content .google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 0;
+  background: white;
+  color: #1f1f1f;
+  border: 1px solid #8e9096;
+  box-shadow: 0 2px 4px #1515170a;
+  transition: background .18s, border-color .18s, box-shadow .18s;
+}
+.google:enabled:hover {
+  background: #fafafa;
+  border-color: #58585f;
+  box-shadow: 0 4px 12px #15151712;
+}
+.google:enabled:active { background: #f1f1f3; box-shadow: none; }
+.content footer { text-align: center; margin-top: 1.6rem; }
+.content footer a { color: #ba1420; text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
+  .art { padding: 1.25rem; }
+  .art p, .emblem { display: none; }
+  .panel { padding-block: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .google:enabled:hover { translate: 0 -1px; }
+  .google:enabled:active { translate: 0 0; }
+  .content .google { transition-property: background, border-color, box-shadow, translate; }
+  .content { animation: enter .38s ease-out; }
+  .emblem { animation: drift 7s ease-in-out infinite alternate; }
+}
+@keyframes enter { from { opacity: 0; translate: 0 10px; } }
+@keyframes drift { to { transform: translateY(-10px) rotate(-6deg); } }

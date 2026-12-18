@@ -1,6 +1,12 @@
 # Nexora client
 
-Nexora is a marketplace for digital products. This Next.js App Router project currently displays a lightweight starter page. It runs independently of the Express API. No public deployment yet.
+Nexora is a marketplace for digital products. The starter homepage includes session controls. Authentication uses the Express backend through the same-origin /api rewrite. No public deployment yet.
+
+## Authentication
+
+Start the configured API on port 5000 and visit http://localhost:3000/register or /login. Registration needs a full name, HTTPS image URL, email and a password with at least six characters including both uppercase and lowercase letters. Refresh the homepage to check session restoration and use Sign out to end it. Google appears only if the backend has both credentials. Keep all auth secrets on the server.
+
+The browser uses an HttpOnly session cookie. The sign-in check holds a five-minute JWT only for the protected member request. The session query stores the safe member summary. Automated return-path checks run with npm test.
 
 ## Start locally
 
