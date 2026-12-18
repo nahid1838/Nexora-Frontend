@@ -13,9 +13,19 @@ npm.cmd run dev
 
 Use `npm` on macOS or Linux. Run `ci` on a fresh checkout or after lockfile changes. Stop the dev server with Ctrl+C before reinstalling on Windows because native files may be locked.
 
-Open [localhost:3000](http://localhost:3000). The page lives in `src/app/page.tsx`. The root layout sets metadata and imports the Tailwind stylesheet. Starter rendering uses system fonts and requires no third-party font download.
+Open [localhost:3000](http://localhost:3000). The page lives in `src/app/(market)/page.tsx`. The root layout sets metadata, self-hosts Inter and loads Tailwind.
 
-No environment file is required yet. The optional `.env.example` documents a future server-side API origin. Keep real values in `.env.local`. Never put a secret in a NEXT_PUBLIC variable.
+The default Express origin is http://localhost:5000. To change it, copy `.env.example` to `.env.local` and set API_ORIGIN without a trailing slash or path. Restart Next.js and rebuild after changes because rewrites are compiled at build time. Set the deployment origin before building. Never put a secret in a NEXT_PUBLIC variable.
+
+## Where code belongs
+
+- `src/app` owns routing. Parentheses group public pages without changing the URL. Later, protected pages will use a nested layout and role dashboards will live under dashboard. Keep page components thin.
+- `src/components/brand/Logo.tsx` uses the original ribbon and pixel motif recreated in `public/brand`. Choose surface="light" or surface="dark" for the wordmark, or compact for the mark alone. Shared controls will live under components/ui when needed.
+- `src/lib/env` separates the public API path from server configuration. Use browserApi in browser code and serverApi in Server Components. Import neither inside the other. Both use the Axios factory in lib/api/client.ts. Pass the selected client to getHealth. Only send relative paths.
+- `src/providers/QueryProvider.tsx` keeps one TanStack Query cache per mounted provider for interactive data. Server Components can await requests directly. Never put private environment values into client props or query keys.
+- Future feature-specific forms, requests and hooks belong together in src/features/<feature>. Create each folder with its first real file.
+
+Keep TypeScript strict. Use unknown for untrusted errors and narrow before reading. Avoid explicit any. Name components in PascalCase, functions in camelCase and tests by behavior. Put HTTP checks in tests/*.test.mjs and use isolated local servers for repeatable tests.
 
 ## Local checks
 
@@ -28,10 +38,11 @@ Run the following commands in order.
 | `npm run typecheck` | Check strict TypeScript without emitting JavaScript |
 | `npm run build` | Produce the production build |
 | `npm test` | Run a local HTTP smoke test on a free port |
+| `npm run test:proxy` | With both apps running, verify health and structured 404 through the Next.js origin. Override TEST_SITE_ORIGIN for a different client port |
 | `npm start` | Serve the production build after building |
 
 Type checking generates route types before running TypeScript. The smoke test loads the built app, requests the homepage and checks for a Nexora heading. Rebuild before testing changes.
 
 ## Tools
 
-Next.js, React, React DOM, TypeScript, Tailwind CSS with its Turbopack loader, ESLint and eslint-config-next. The built-in Node test runner needs no extra test library.
+Next.js, React, React DOM, TypeScript, Tailwind CSS with its Turbopack loader, ESLint, eslint-config-next, Axios, TanStack Query, server-only and @fontsource-variable/inter. The built-in Node test runner needs no extra test library.

@@ -18,5 +18,8 @@ test("the production homepage serves Nexora HTML", async (t) => {
   const response = await fetch(`http://127.0.0.1:${server.address().port}/`);
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /text\/html/);
-  assert.match(await response.text(), /<h1[^>]*>Nexora/);
+  const html = await response.text();
+  assert.match(html, /<h1[^>]*>.*?Nexora.*?<\/h1>/s);
+  assert.match(html, /Discover\. Create\. Elevate\./);
+  assert.match(html, /nexora-mark\.svg/);
 });
