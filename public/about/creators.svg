@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 186" fill="none">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 20V0H20" stroke="#dedbdd" stroke-width="1.2"/>
+    </pattern>
+    <linearGradient id="red" x2=".4" y2="1">
+      <stop stop-color="#ff646b"/>
+      <stop offset=".45" stop-color="#e91c2e"/>
+      <stop offset="1" stop-color="#920e21"/>
+    </linearGradient>
+  </defs>
+  <path fill="#f6f5f6" d="M0 0h560v186H0z"/>
+  <path fill="url(#grid)" d="M0 0h560v186H0z"/>
+  <!-- A vector drawing with control handles and a palette. -->
+  <g transform="rotate(-5 270 115)">
+    <rect x="173" y="33" width="208" height="173" rx="12" fill="#151517" opacity=".08"/>
+    <rect x="169" y="28" width="208" height="173" rx="12" fill="white" stroke="#cecbce"/>
+    <path d="M192 144C224 144 247 62 277 62S323 144 351 144V164H192Z" fill="url(#red)"/>
+    <path d="M192 144C224 144 247 62 277 62S323 144 351 144M235 62h84M182 144h47m83 0h49" stroke="#28252b" stroke-width="1.6"/>
+    <g fill="#28252b">
+      <circle cx="235" cy="62" r="3"/><circle cx="319" cy="62" r="3"/>
+      <circle cx="229" cy="144" r="3"/><circle cx="312" cy="144" r="3"/>
+    </g>
+    <path d="M273 58h8v8h-8zM188 140h8v8h-8zM347 140h8v8h-8z" fill="white" stroke="#28252b" stroke-width="2"/>
+  </g>
+  <rect x="143" y="62" width="38" height="98" rx="11" fill="#1c1c20"/>
+  <circle cx="162" cy="83" r="9" fill="#e51d2c" stroke="white" stroke-width="2"/>
+  <circle cx="162" cy="111" r="9" fill="#ff999c"/>
+  <circle cx="162" cy="139" r="9" fill="#faf8f9"/>
+  <path d="M313 99 354 115 337 121 329 140Z" fill="#19191c" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M392 60h10V50h-10zM408 47h7v-7h-7zM403 73h6v-6h-6z" fill="#d91c22"/>
+</svg>

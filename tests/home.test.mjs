@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import test from "node:test";
 import next from "next";
 
-test("the production homepage serves Nexora HTML", async (t) => {
+test("the production site serves the public market pages", async (t) => {
   const app = next({ dev: false });
   await app.prepare();
   t.after(() => app.close());
@@ -15,7 +15,8 @@ test("the production homepage serves Nexora HTML", async (t) => {
   await once(server, "listening");
   t.after(() => server.close());
 
-  const response = await fetch(`http://127.0.0.1:${server.address().port}/`);
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const response = await fetch(origin + "/");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /text\/html/);
   const html = await response.text();
@@ -27,9 +28,22 @@ test("the production homepage serves Nexora HTML", async (t) => {
   assert.match(html, /aria-current="page"[^>]*>Home<\/a>/);
   assert.match(html, /aria-label="Open navigation"/);
   assert.doesNotMatch(html, /href="\/(explore|become-a-seller)"/);
+  assert.doesNotMatch(html, /<h1[^>]*>About Nexora/);
+
+  await t.test("About renders its banner and audience sections without JavaScript", async () => {
+    const page = await fetch(origin + "/about");
+    assert.equal(page.status, 200);
+    const about = await page.text();
+    assert.equal(about.match(/<h1\b/g)?.length, 1);
+    assert.match(about, /<h1>About Nexora<\/h1>/);
+    assert.match(about, /aria-label="Breadcrumb"/);
+    assert.match(about, /<h3>For buyers<\/h3>/);
+    assert.match(about, /<h3>For creators<\/h3>/);
+    assert.match(about, /90% of each verified sale/);
+  });
 
   for (const route of ["/login", "/register"]) {
-    const page = await fetch(`http://127.0.0.1:${server.address().port}${route}`);
+    const page = await fetch(origin + route);
     assert.equal(page.status, 200);
     const markup = await page.text();
     assert.equal(markup.match(/<header\b/g)?.length, 1);
