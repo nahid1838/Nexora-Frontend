@@ -26,6 +26,25 @@ test("the production site serves the public market pages", async (t) => {
   t.after(() => server.close());
 
   const origin = `http://127.0.0.1:${server.address().port}`;
+  await t.test("missing pages return 404 and offer working recovery links", async () => {
+    const response = await fetch(origin + "/missing-page-check", { redirect: "manual" });
+    assert.equal(response.status, 404);
+    const markup = await response.text();
+    assert.match(markup, /<h1>Page not found<\/h1>/);
+    assert.match(markup, /href="\/"[^>]*>Back to home/);
+    assert.match(markup, /href="\/contact"/);
+    assert.doesNotMatch(markup, /Access restricted/);
+  });
+
+  await t.test("restricted access and session failures offer different recovery actions", async () => {
+    const restricted = await (await fetch(origin + "/unauthorized")).text();
+    assert.match(restricted, /<h1>Access restricted<\/h1>/);
+    assert.match(restricted, />Sign out<\/button>/);
+    const unavailable = await (await fetch(origin + "/unauthorized?reason=unavailable")).text();
+    assert.match(unavailable, /We couldn’t check your session/);
+    assert.match(unavailable, /href="\/dashboard"[^>]*>Retry<\/a>/);
+  });
+
   const response = await fetch(origin + "/");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /text\/html/);
