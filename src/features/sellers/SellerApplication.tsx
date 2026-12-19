@@ -98,7 +98,7 @@ export function SellerApplication() {
         <div className={styles.intro}>
           <SectionHeading label="For creators" id="application-title">Seller application</SectionHeading>
           <p>Tell us about your store. Only an admin can approve Seller access.</p>
-          <p>Application reviews are not open yet. You can submit now and check your status here.</p>
+          <p>Check your status and feedback here. After approval, sign in again to access your Seller dashboard.</p>
         </div>
         <div className={`${ui.card} ${styles.panel}`}>
           <ApplicationContent />
