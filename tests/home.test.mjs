@@ -42,6 +42,19 @@ test("the production site serves the public market pages", async (t) => {
     assert.match(about, /90% of each verified sale/);
   });
 
+  await t.test("Contact shows support availability and working account help without a submission form", async () => {
+    const page = await fetch(origin + "/contact");
+    assert.equal(page.status, 200);
+    const contact = await page.text();
+    assert.equal(contact.match(/<h1\b/g)?.length, 1);
+    assert.match(contact, /<h1>Contact Nexora<\/h1>/);
+    assert.match(contact, /Email and phone support aren’t available yet/);
+    assert.match(contact, /<summary>Why can’t I sign in\?<\/summary>/);
+    assert.match(contact, /href="\/login"/);
+    assert.match(contact, /href="\/register"/);
+    assert.doesNotMatch(contact, /<form\b|href="(?:mailto:|tel:|#?")/i);
+  });
+
   for (const route of ["/login", "/register"]) {
     const page = await fetch(origin + route);
     assert.equal(page.status, 200);
