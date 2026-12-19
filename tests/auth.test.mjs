@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { returnPath } from "../src/lib/auth/return-path.ts";
+import { afterLogin, returnPath } from "../src/lib/auth/return-path.ts";
+
+test("login respects role boundaries and resumes Buyer checkout", () => {
+  assert.equal(afterLogin("/checkout", "Buyer"), "/checkout");
+  assert.equal(afterLogin("/checkout", "Seller"), "/dashboard/seller");
+  assert.equal(afterLogin("/dashboard/admin", "Buyer"), "/dashboard/buyer");
+  assert.equal(afterLogin("/profile", "Admin"), "/dashboard/admin/profile");
+  assert.equal(afterLogin("//example.org", "Seller"), "/dashboard/seller");
+});
 
 test("only approved internal destinations survive login", () => {
   for (const path of ["/checkout", "/dashboard/buyer"]) assert.equal(returnPath(path), path);

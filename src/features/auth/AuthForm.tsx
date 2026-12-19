@@ -8,7 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { browserApi } from "@/lib/api/browser";
 import { ApiError } from "@/lib/api/client";
 import { loadSession, sessionKey, verifyMember } from "@/lib/auth/session";
-import { returnPath } from "@/lib/auth/return-path";
+import { afterLogin, returnPath } from "@/lib/auth/return-path";
 import styles from "./auth.module.css";
 
 export function AuthForm({ signup }: { signup: boolean }) {
@@ -22,13 +22,14 @@ export function AuthForm({ signup }: { signup: boolean }) {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const path = returnPath(query.get("returnTo"));
-    if (session.data?.user && !session.isFetching) window.location.replace(path);
+    if (session.data?.user && !session.isFetching) window.location.replace(afterLogin(path, session.data.user.role));
+    if (session.error instanceof ApiError && session.error.status === 403) window.location.replace("/unauthorized");
     const frame = requestAnimationFrame(() => {
       setDestination(path);
       if (query.get("error")) setProblem("Google sign-in did not finish. Please try again.");
     });
     return () => cancelAnimationFrame(frame);
-  }, [session.data, session.isFetching]);
+  }, [session.data, session.isFetching, session.error]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,9 +39,9 @@ export function AuthForm({ signup }: { signup: boolean }) {
     setProblem("");
     try {
       await browserApi.post(signup ? "/auth/sign-up/email" : "/auth/sign-in/email", fields);
-      await verifyMember();
+      const member = await verifyMember();
       sessionStorage.setItem("auth-notice", signup ? "Account created. Welcome to Nexora!" : "Signed in successfully.");
-      window.location.replace(destination);
+      window.location.replace(afterLogin(destination, member.role));
     } catch (error) {
       setProblem(error instanceof ApiError ? error.message : "Please try again.");
       if (error instanceof ApiError && error.fields) setErrors(error.fields);
@@ -51,7 +52,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
   async function google() {
     setBusy(true);
     try {
-      const { data } = await browserApi.post<{ url: string }>("/auth/sign-in/social", { provider: "google" });
+      const { data } = await browserApi.post<{ url: string }>("/auth/sign-in/social", { provider: "google", returnTo: destination });
       if (new URL(data.url).origin !== "https://accounts.google.com") throw new Error();
       window.location.assign(data.url);
     } catch {

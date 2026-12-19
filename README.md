@@ -8,6 +8,12 @@ Start the configured API on port 5000 and visit http://localhost:3000/register o
 
 The browser uses an HttpOnly session cookie. The sign-in check holds a five-minute JWT only for the protected member request. The session query stores the safe member summary. Automated return-path checks run with npm test.
 
+## Protected navigation
+
+After login, members land on their own /dashboard/buyer, /dashboard/seller or /dashboard/admin route. /profile resolves to the corresponding profile. A Buyer may return to /checkout. These routes currently show a shared sign-in confirmation while the actual marketplace and dashboard pages await their phases. Google uses the dashboard resolver by default.
+
+The server guard checks the session and protected /api/me using the trusted internal API. It redirects guests to login, wrong roles to /unauthorized and service failures to a retry screen. Call requireMember again before loading private page data. The server guard memoizes only within one render. Do not rely on a layout alone to protect data. Sign out clears the query cache and signals other tabs. Back/forward cache restoration forces a fresh check.
+
 ## Start locally
 
 Use Node.js 24 and npm 11. The local baseline is Node 24.18.1 with npm 11.16.0. Run these commands from this repository in PowerShell.
