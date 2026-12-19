@@ -109,7 +109,10 @@ export function AuthForm({ signup }: { signup: boolean }) {
                 </>
               )}
             </>}
-          <footer>{signup ? "Already a member?" : "New to Nexora?"} <Link href={alternate}>{signup ? "Sign in" : "Create account"}</Link></footer>
+          <p className={styles.alternate}>
+            {signup ? "Already a member?" : "New to Nexora?"}{" "}
+            <Link href={alternate}>{signup ? "Sign in" : "Create account"}</Link>
+          </p>
         </div>
       </section>
     </main>

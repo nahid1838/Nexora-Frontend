@@ -5,10 +5,11 @@ import test from "node:test";
 import next from "next";
 
 function checkSectionLinks(html, expectedIds) {
-  const contents = html.match(/<nav[^>]* aria-label="On this page".*?<\/nav>/s);
+  const main = html.match(/<main\b.*?<\/main>/s)[0];
+  const contents = main.match(/<nav[^>]* aria-label="On this page".*?<\/nav>/s);
   assert.ok(contents);
   const links = [...contents[0].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  const headings = [...html.matchAll(/<h2[^>]* id="([^"]+)"/g)].map((match) => match[1]);
+  const headings = [...main.matchAll(/<h2[^>]* id="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(headings, expectedIds);
   assert.deepEqual(links, headings);
 }
@@ -37,8 +38,30 @@ test("the production site serves the public market pages", async (t) => {
   assert.match(html, /aria-current="page"[^>]*>Home<\/a>/);
   assert.match(html, /aria-label="Open navigation"/);
   assert.doesNotMatch(html, /href="\/explore"/);
-  assert.equal(html.match(/href="\/become-a-seller"/g)?.length, 2);
+  const header = html.match(/<header\b.*?<\/header>/s)[0];
+  assert.equal(header.match(/href="\/become-a-seller"/g)?.length, 2);
   assert.doesNotMatch(html, /<h1[^>]*>About Nexora/);
+
+  await t.test("public pages share one footer with working links", async () => {
+    const footer = html.match(/<footer\b.*?<\/footer>/s)[0];
+    assert.match(footer, /nexora-mark\.svg/);
+    assert.match(footer, /Discover\. Create\. Elevate\./);
+    assert.ok(footer.includes("© " + new Date().getUTCFullYear() + " Nexora"));
+    assert.match(html, /id="market-top"/);
+    const links = [...footer.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(match => match[1]);
+    assert.deepEqual(links, [
+      "/", "/", "/about", "/become-a-seller", "/privacy-policy",
+      "/terms-and-conditions", "/contact", "#market-top",
+    ]);
+
+    for (const route of new Set(links.filter(link => link.startsWith("/")))) {
+      const page = await fetch(origin + route, { redirect: "manual" });
+      assert.equal(page.status, 200, route);
+      const markup = await page.text();
+      assert.equal(markup.match(/<footer\b/g)?.length, 1, route);
+      assert.ok(markup.includes(footer), route);
+    }
+  });
 
   await t.test("About renders its banner and audience sections without JavaScript", async () => {
     const page = await fetch(origin + "/about");
@@ -115,6 +138,7 @@ test("the production site serves the public market pages", async (t) => {
     assert.equal(page.status, 200);
     const markup = await page.text();
     assert.equal(markup.match(/<header\b/g)?.length, 1);
+    assert.equal(markup.match(/<footer\b/g)?.length, 1);
     assert.match(markup, /aria-label="Nexora home"/);
   }
 });
