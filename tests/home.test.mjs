@@ -36,7 +36,8 @@ test("the production site serves the public market pages", async (t) => {
   assert.match(html, /aria-label="Nexora home"/);
   assert.match(html, /aria-current="page"[^>]*>Home<\/a>/);
   assert.match(html, /aria-label="Open navigation"/);
-  assert.doesNotMatch(html, /href="\/(explore|become-a-seller)"/);
+  assert.doesNotMatch(html, /href="\/explore"/);
+  assert.equal(html.match(/href="\/become-a-seller"/g)?.length, 2);
   assert.doesNotMatch(html, /<h1[^>]*>About Nexora/);
 
   await t.test("About renders its banner and audience sections without JavaScript", async () => {
@@ -87,8 +88,26 @@ test("the production site serves the public market pages", async (t) => {
     assert.match(terms, /admin approval to become sellers/);
     assert.match(terms, /verified sale.*?seller will earn 90%.*?Nexora will keep 10%/);
     assert.match(terms, /href="\/privacy-policy"/);
-    assert.doesNotMatch(terms, /href="\/(checkout|become-a-seller|explore)"/);
+    assert.doesNotMatch(terms, /href="\/(checkout|explore)"/);
     checkSectionLinks(terms, ["your-account", "products", "sellers", "purchases", "reviews"]);
+  });
+
+  await t.test("Become a Seller explains the process without accepting applications", async () => {
+    const page = await fetch(origin + "/become-a-seller");
+    assert.equal(page.status, 200);
+    const seller = await page.text();
+    assert.equal(seller.match(/<h1\b/g)?.length, 1);
+    assert.match(seller, /<h1>Become a Seller<\/h1>/);
+    assert.equal(seller.match(/aria-current="page"[^>]*>Become a Seller<\/a>/g)?.length, 2);
+    assert.match(seller, /Applications are not open yet/);
+    assert.match(seller, /href="#how-to-apply"[^>]*>See how to apply/);
+    assert.match(seller, /<h2 id="how-to-apply" tabindex="-1">How to apply<\/h2>/);
+    assert.match(seller, /active Buyer account/);
+    assert.match(seller, /admin reviews it/);
+    assert.match(seller, /each verified sale/);
+    assert.match(seller, /Seller share<\/dt><dd>90%<\/dd>/);
+    assert.match(seller, /Platform commission<\/dt><dd>10%<\/dd>/);
+    assert.doesNotMatch(seller, /<form\b|href="\/(apply|seller-applications|explore)/);
   });
 
   for (const route of ["/login", "/register"]) {

@@ -9,15 +9,16 @@ import { AccountMenu, MemberLinks } from "./AccountMenu";
 import { MobileMenu } from "./MobileMenu";
 import styles from "./navbar.module.css";
 
-function MarketplaceLinks({ home }: { home: boolean }) {
+function MarketplaceLinks({ path }: { path: string }) {
   return (
     <nav aria-label="Main navigation" className={styles.links}>
-      <Link href="/" aria-current={home ? "page" : undefined}>Home</Link>
-      {["Explore Products", "Become a Seller"].map(label => (
-        <span key={label} className={styles.upcoming} title="Coming soon">
-          {label} <span className={styles.soon}>Soon</span>
-        </span>
-      ))}
+      <Link href="/" aria-current={path === "/" ? "page" : undefined}>Home</Link>
+      <span className={styles.upcoming} title="Coming soon">
+        Explore Products <span className={styles.soon}>Soon</span>
+      </span>
+      <Link href="/become-a-seller" aria-current={path === "/become-a-seller" ? "page" : undefined}>
+        Become a Seller
+      </Link>
     </nav>
   );
 }
@@ -26,7 +27,7 @@ export function Navbar() {
   const path = usePathname();
   const session = useQuery({ queryKey: sessionKey, queryFn: loadSession, retry: false });
   const user = session.data?.user;
-  const navigation = <MarketplaceLinks home={path === "/"} />;
+  const navigation = <MarketplaceLinks path={path} />;
   const guestLinks = (
     <>
       <Link href="/login" className={styles.login} aria-current={path === "/login" ? "page" : undefined}>
