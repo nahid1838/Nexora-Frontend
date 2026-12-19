@@ -81,7 +81,7 @@
   font-size: .875rem;
   font-weight: 550;
 }
-.breadcrumb a { color: #dadade; }
+.breadcrumb a { min-width: 44px; color: #dadade; }
 .breadcrumb a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .breadcrumb svg { flex: none; color: #9999a3; }
 

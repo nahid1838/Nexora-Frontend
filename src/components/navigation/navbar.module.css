@@ -16,6 +16,7 @@
 .skip:not(:focus) { transform: translateY(-160%); }
 
 .header {
+  container-type: inline-size;
   position: relative;
   z-index: 10;
   color: white;
@@ -51,6 +52,7 @@
 .links > *, .login, .dashboard, .retry {
   display: flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
   position: relative;
 }
@@ -165,17 +167,28 @@
 
 @media (max-width: 63.999rem) {
   .market { --header-height: 4.25rem; }
+}
+
+/* Container queries use the actual text size, including user overrides. */
+@container (width < 64rem) {
   .bar { grid-template-columns: 1fr auto auto; gap: 1rem; }
   .desktop, .actions .account { display: none; }
   .mobile { display: block; }
 }
-@media (max-width: 34rem) {
+@container (width <= 34rem) {
   .actions .register { display: none; }
   .bar { gap: .75rem; }
   .brand { gap: .35rem; font-size: 1.35rem; }
   .brand img { width: 2rem; }
   .actions .loading { width: 4rem; }
   .actions .retry { max-width: 5rem; text-align: right; }
+}
+@container (width < 19rem) {
+  .bar { grid-template-columns: 1fr auto; width: calc(100% - 32px); gap: 8px; }
+  .actions { display: none; }
+  .drawerContent { padding: 1rem .5rem; overflow-wrap: anywhere; }
+  .drawer .links > * { padding-inline: .25rem; flex-wrap: wrap; }
+  .mobileActions a { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .header a, .header button, .header svg, .links a::after, .login::after {

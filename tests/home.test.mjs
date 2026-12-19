@@ -61,6 +61,24 @@ test("the production site serves the public market pages", async (t) => {
   assert.equal(header.match(/href="\/become-a-seller"/g)?.length, 2);
   assert.doesNotMatch(html, /<h1[^>]*>About Nexora/);
 
+  await t.test("keyboard navigation targets exist and the drawer matches desktop navigation", () => {
+    assert.match(html, /href="#market-content"[^>]*>Skip to content/);
+    assert.match(html, /id="market-content" tabindex="-1"/);
+    assert.match(html, /id="market-top" tabindex="-1"/);
+    assert.match(header, /aria-controls="navigation-drawer" aria-expanded="false"/);
+    assert.match(header, /<dialog[^>]*id="navigation-drawer"[^>]*aria-labelledby="drawer-title"/);
+    assert.match(header, /id="drawer-title">Menu/);
+    assert.match(header, /aria-label="Close navigation"/);
+
+    const menus = header.match(/<nav aria-label="Main navigation".*?<\/nav>/gs);
+    assert.equal(menus.length, 2);
+    for (const menu of menus) {
+      const paths = [...menu.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(paths, ["/", "/become-a-seller"]);
+      assert.match(menu, /Explore Products .*?>Soon</);
+    }
+  });
+
   await t.test("each information page has a Home breadcrumb and the correct page label", async () => {
     const pages = {
       "/about": "About",
