@@ -27,6 +27,11 @@ const sections = [
           profile and session records. Your profile can also include a phone
           number and a short bio if you provide them.
         </p>
+        <p>
+          When you apply to sell, we keep your store name, description and
+          private contact details with your account ID. We retain application
+          history and review feedback so you can check decisions and reapply.
+        </p>
       </>
     ),
   },

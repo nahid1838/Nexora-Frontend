@@ -10,16 +10,27 @@ export async function loadSession() {
 }
 
 // Keep the short-lived bearer only in this call. Retry this read once on expiry.
-export async function verifyMember(): Promise<Member> {
+async function verifiedSession() {
   for (let attempt = 0; ; attempt++) {
     const { data } = await browserApi.get<{ token: string }>("/auth/token");
     try {
       const result = await browserApi.get<{ data: Member }>("/me", {
         headers: { Authorization: "Bearer " + data.token },
       });
-      return result.data.data;
+      return { member: result.data.data, token: data.token };
     } catch (error) {
       if (attempt || !(error instanceof ApiError) || error.status !== 401) throw error;
     }
   }
+}
+
+export async function verifyMember(): Promise<Member> {
+  return (await verifiedSession()).member;
+}
+
+// A different account may have signed in from another tab since the form opened.
+export async function memberHeaders(expectedId: string) {
+  const { member, token } = await verifiedSession();
+  if (member.id !== expectedId) throw new ApiError(401, "ACCOUNT_CHANGED", "Sign in again.");
+  return { Authorization: "Bearer " + token };
 }

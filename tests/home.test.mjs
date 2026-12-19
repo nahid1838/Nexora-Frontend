@@ -162,7 +162,7 @@ test("the production site serves the public market pages", async (t) => {
     assert.equal(terms.match(/<h1\b/g)?.length, 1);
     assert.match(terms, /<h1>Terms and Conditions<\/h1>/);
     assert.match(terms, /Draft for review/);
-    assert.match(terms, /Accounts are available now\..*?are planned features\./);
+    assert.match(terms, /Accounts and seller applications are available now\..*?are planned features\./);
     assert.match(terms, /admin approval to become sellers/);
     assert.match(terms, /verified sale.*?seller will earn 90%.*?Nexora will keep 10%/);
     assert.match(terms, /href="\/privacy-policy"/);
@@ -170,15 +170,16 @@ test("the production site serves the public market pages", async (t) => {
     checkSectionLinks(terms, ["your-account", "products", "sellers", "purchases", "reviews"]);
   });
 
-  await t.test("Become a Seller explains the process without accepting applications", async () => {
+  await t.test("Become a Seller links to a session-gated application", async () => {
     const page = await fetch(origin + "/become-a-seller");
     assert.equal(page.status, 200);
     const seller = await page.text();
     assert.equal(seller.match(/<h1\b/g)?.length, 1);
     assert.match(seller, /<h1>Become a Seller<\/h1>/);
     assert.equal(seller.match(/aria-current="page"[^>]*>Become a Seller<\/a>/g)?.length, 2);
-    assert.match(seller, /Applications are not open yet/);
-    assert.match(seller, /href="#how-to-apply"[^>]*>See how to apply/);
+    assert.doesNotMatch(seller, /Applications are not open yet/);
+    assert.match(seller, /href="#application"[^>]*>Seller application/);
+    assert.match(seller, /id="application" tabindex="-1"/);
     assert.match(seller, /<h2[^>]* id="how-to-apply" tabindex="-1">How to apply<\/h2>/);
     assert.match(seller, /active Buyer account/);
     assert.match(seller, /admin reviews it/);

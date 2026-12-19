@@ -55,7 +55,7 @@ const sections = [
     content: (
       <>
         <p>
-          Buyers will need admin approval to become sellers. An admin will
+          Buyers need admin approval to become sellers. An admin will
           also review each product before it appears publicly. Sellers will
           only be able to manage their own listings.
         </p>
@@ -96,7 +96,7 @@ export default function TermsAndConditionsPage() {
     <LegalPage
       title="Terms and Conditions"
       description={description}
-      notice="Accounts are available now. Seller applications, purchases, downloads and reviews are planned features."
+      notice="Accounts and seller applications are available now. Purchases, downloads and reviews are planned features."
       sections={sections}
     />
   );

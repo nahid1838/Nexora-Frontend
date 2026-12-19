@@ -2,6 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { afterLogin, returnPath } from "../src/lib/auth/return-path.ts";
 
+test("only the exact seller application return path is allowed", () => {
+  assert.equal(returnPath("/become-a-seller"), "/become-a-seller");
+  assert.equal(afterLogin("/become-a-seller", "Buyer"), "/become-a-seller#application");
+  assert.equal(afterLogin("/become-a-seller//example.org", "Buyer"), "/dashboard/buyer");
+});
+
 test("login respects role boundaries and resumes Buyer checkout", () => {
   assert.equal(afterLogin("/checkout", "Buyer"), "/checkout");
   assert.equal(afterLogin("/checkout", "Seller"), "/dashboard/seller");
