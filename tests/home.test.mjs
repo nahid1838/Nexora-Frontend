@@ -4,6 +4,15 @@ import { createServer } from "node:http";
 import test from "node:test";
 import next from "next";
 
+function checkSectionLinks(html, expectedIds) {
+  const contents = html.match(/<nav[^>]* aria-label="On this page".*?<\/nav>/s);
+  assert.ok(contents);
+  const links = [...contents[0].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+  const headings = [...html.matchAll(/<h2[^>]* id="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(headings, expectedIds);
+  assert.deepEqual(links, headings);
+}
+
 test("the production site serves the public market pages", async (t) => {
   const app = next({ dev: false });
   await app.prepare();
@@ -64,12 +73,22 @@ test("the production site serves the public market pages", async (t) => {
     assert.match(privacy, /Draft for review/);
     assert.match(privacy, /href="\/contact"/);
 
-    const contents = privacy.match(/<nav[^>]* aria-label="On this page".*?<\/nav>/s);
-    assert.ok(contents);
-    const links = [...contents[0].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-    const headings = [...privacy.matchAll(/<h2[^>]* id="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(headings, ["account", "google", "sessions", "security", "retention"]);
-    assert.deepEqual(links, headings);
+    checkSectionLinks(privacy, ["account", "google", "sessions", "security", "retention"]);
+  });
+
+  await t.test("Terms distinguish current accounts from planned marketplace rules", async () => {
+    const page = await fetch(origin + "/terms-and-conditions");
+    assert.equal(page.status, 200);
+    const terms = await page.text();
+    assert.equal(terms.match(/<h1\b/g)?.length, 1);
+    assert.match(terms, /<h1>Terms and Conditions<\/h1>/);
+    assert.match(terms, /Draft for review/);
+    assert.match(terms, /Accounts are available now\..*?are planned features\./);
+    assert.match(terms, /admin approval to become sellers/);
+    assert.match(terms, /verified sale.*?seller will earn 90%.*?Nexora will keep 10%/);
+    assert.match(terms, /href="\/privacy-policy"/);
+    assert.doesNotMatch(terms, /href="\/(checkout|become-a-seller|explore)"/);
+    checkSectionLinks(terms, ["your-account", "products", "sellers", "purchases", "reviews"]);
   });
 
   for (const route of ["/login", "/register"]) {

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageBanner } from "@/components/marketplace/PageBanner";
-import styles from "./privacy.module.css";
+import { LegalPage } from "@/components/marketplace/LegalPage";
 
 const description =
   "Learn what Nexora stores when you create an account, sign in and use your profile.";
@@ -97,36 +96,11 @@ const sections = [
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className={styles.page}>
-      <PageBanner label="Privacy Policy" title="Privacy Policy" description={description} />
-      <div className={styles.content}>
-        <nav className={styles.contents} aria-label="On this page">
-          <p>On this page</p>
-          <ol>
-            {sections.map(({ id, title }, index) => (
-              <li key={id}>
-                <a href={`#${id}`}>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                  {title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <div className={styles.policy}>
-          <p className={styles.notice}>
-            <strong>Draft for review</strong>
-            The site operator’s details, retention periods and privacy request
-            process still need confirmation.
-          </p>
-          {sections.map(({ id, title, content }) => (
-            <section key={id}>
-              <h2 id={id} tabIndex={-1}>{title}</h2>
-              {content}
-            </section>
-          ))}
-        </div>
-      </div>
-    </main>
+    <LegalPage
+      title="Privacy Policy"
+      description={description}
+      notice="The site operator’s details, retention periods and privacy request process still need confirmation."
+      sections={sections}
+    />
   );
 }
