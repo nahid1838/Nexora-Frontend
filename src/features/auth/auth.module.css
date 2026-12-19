@@ -1,6 +1,6 @@
 .shell {
   display: grid;
-  min-height: 100dvh;
+  min-height: var(--page-height, 100dvh);
   grid-template-columns: 45% 1fr;
   background: #fff;
   color: #151517;
@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: space-evenly;
   padding: clamp(2rem,5vw,6rem);
   color: white;
   background: radial-gradient(ellipse at 90% 45%, #6d101e, transparent 53%), #0b0b0d;
@@ -91,9 +91,8 @@
 .content footer { text-align: center; margin-top: 1.6rem; }
 .content footer a { color: #ba1420; text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 760px) {
-  .shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
-  .art { padding: 1.25rem; }
-  .art p, .emblem { display: none; }
+  .shell { grid-template-columns: minmax(0,1fr); }
+  .art { display: none; }
   .panel { padding-block: 2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

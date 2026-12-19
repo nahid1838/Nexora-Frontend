@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Logo } from "@/components/brand/Logo";
 import { browserApi } from "@/lib/api/browser";
 import { ApiError } from "@/lib/api/client";
 import { loadSession, sessionKey, verifyMember } from "@/lib/auth/session";
@@ -73,7 +72,6 @@ export function AuthForm({ signup }: { signup: boolean }) {
   return (
     <main className={styles.shell}>
       <aside className={styles.art}>
-        <Link href="/"><Logo surface="dark" /></Link>
         <div className={styles.emblem} aria-hidden="true" />
         <p>Digital tools for<br /><strong>your next idea.</strong></p>
       </aside>
