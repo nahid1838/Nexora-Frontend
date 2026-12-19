@@ -1,0 +1,118 @@
+.page {
+  min-height: var(--page-height);
+  background: white;
+  color: #151517;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
+  align-items: start;
+  gap: clamp(2rem, 7vw, 7rem);
+  width: min(92%, 72rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+
+.contents p {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-bottom: 1rem;
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.contents p::before {
+  content: "";
+  width: 2rem;
+  height: 3px;
+  background: #d91c22;
+}
+
+.contents a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding-block: .5rem;
+  border-bottom: 1px solid #e6e5e7;
+  font-weight: 550;
+}
+
+.contents span {
+  color: #b9141a;
+  font-size: .8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.contents a:hover,
+.policy h2:target {
+  color: #b9141a;
+}
+
+.policy {
+  max-width: 68ch;
+  color: #52525b;
+  font-size: clamp(1rem, 1.35vw, 1.0625rem);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.notice {
+  padding: 1rem 1.25rem;
+  border-left: 3px solid #d91c22;
+  border-radius: 0 .75rem .75rem 0;
+  background: #fff5f5;
+  font-size: .9375rem;
+}
+
+.notice strong {
+  display: block;
+  color: #a1141b;
+}
+
+.policy section { margin-top: 2.25rem; }
+.policy section + section {
+  padding-top: 2.25rem;
+  border-top: 1px solid #e6e5e7;
+}
+
+.policy h2 {
+  scroll-margin-top: 6rem;
+  color: #151517;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 730;
+  letter-spacing: -.04em;
+  line-height: 1.2;
+}
+
+.policy section p { margin-top: 1rem; }
+.policy a {
+  color: #b9141a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.content :focus-visible {
+  outline: 2px solid #b9141a;
+  outline-offset: 4px;
+}
+
+@media (min-width: 54rem) and (min-height: 32rem) {
+  .contents { position: sticky; top: 6rem; }
+}
+
+@media (max-width: 54rem) {
+  .content { grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
+  .contents a { min-height: 2.75rem; }
+}
+
+@media (max-width: 48rem) {
+  .content { width: calc(100% - 2.5rem); }
+}

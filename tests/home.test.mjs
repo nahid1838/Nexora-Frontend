@@ -55,6 +55,23 @@ test("the production site serves the public market pages", async (t) => {
     assert.doesNotMatch(contact, /<form\b|href="(?:mailto:|tel:|#?")/i);
   });
 
+  await t.test("Privacy Policy identifies the draft and links to each section", async () => {
+    const page = await fetch(origin + "/privacy-policy");
+    assert.equal(page.status, 200);
+    const privacy = await page.text();
+    assert.equal(privacy.match(/<h1\b/g)?.length, 1);
+    assert.match(privacy, /<h1>Privacy Policy<\/h1>/);
+    assert.match(privacy, /Draft for review/);
+    assert.match(privacy, /href="\/contact"/);
+
+    const contents = privacy.match(/<nav[^>]* aria-label="On this page".*?<\/nav>/s);
+    assert.ok(contents);
+    const links = [...contents[0].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+    const headings = [...privacy.matchAll(/<h2[^>]* id="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(headings, ["account", "google", "sessions", "security", "retention"]);
+    assert.deepEqual(links, headings);
+  });
+
   for (const route of ["/login", "/register"]) {
     const page = await fetch(origin + route);
     assert.equal(page.status, 200);
