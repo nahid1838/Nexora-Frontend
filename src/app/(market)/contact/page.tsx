@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageBanner } from "@/components/marketplace/PageBanner";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import ui from "@/components/ui/public.module.css";
 import styles from "./contact.module.css";
 
 const description =
@@ -58,10 +60,10 @@ const questions = [
 
 export default function ContactPage() {
   return (
-    <main className={styles.page}>
+    <main className={ui.page}>
       <PageBanner label="Contact" title="Contact Nexora" description={description} />
-      <div className={styles.content}>
-        <section className={styles.support} aria-labelledby="support-title">
+      <div className={`${ui.section} ${styles.content}`}>
+        <section className={`${ui.card} ${styles.support}`} aria-labelledby="support-title">
           <Image src="/contact/envelope.svg" alt="" width={480} height={184} unoptimized />
           <div>
             <h2 id="support-title">Direct support</h2>
@@ -73,8 +75,7 @@ export default function ContactPage() {
         </section>
 
         <section className={styles.help} aria-labelledby="help-title">
-          <p className={styles.label}>Quick answers</p>
-          <h2 id="help-title">Account help</h2>
+          <SectionHeading id="help-title" label="Quick answers">Account help</SectionHeading>
           {questions.map(({ title, answer }, index) => (
             <details key={title} open={index === 0}>
               <summary>{title}</summary>

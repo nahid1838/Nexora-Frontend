@@ -1,41 +1,16 @@
-.page {
-  min-height: var(--page-height);
-  background: white;
-  color: #151517;
-}
-
 .content {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: start;
   gap: clamp(2.5rem, 6vw, 6rem);
-  width: min(92%, 80rem);
-  margin-inline: auto;
-  padding-block: clamp(2.5rem, 5vw, 5rem);
 }
 
-.content h2 {
-  font-weight: 730;
-  letter-spacing: -.04em;
-  line-height: 1.2;
+.support h2 {
+  margin-bottom: .75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -.035em;
 }
-
-.support {
-  overflow: hidden;
-  border: 1px solid #e6e5e7;
-  border-radius: 1rem;
-  box-shadow: 0 6px 20px #15151706;
-}
-
-.support img {
-  width: 100%;
-  height: clamp(8.5rem, 15vw, 12rem);
-  background: #f8f7f7;
-  object-fit: cover;
-}
-
-.support > div { padding: clamp(1.25rem, 2.5vw, 2rem); }
-.support h2 { margin-bottom: .75rem; font-size: 1.5rem; }
 .support p, .help details p {
   color: #52525b;
   line-height: 1.7;
@@ -43,26 +18,7 @@
   overflow-wrap: anywhere;
 }
 
-.label {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  font-size: .8125rem;
-  font-weight: 700;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-.label::before {
-  content: "";
-  width: 2rem;
-  height: 3px;
-  background: #d91c22;
-}
-
-.help h2 {
-  margin: .75rem 0 1.5rem;
-  font-size: clamp(1.875rem, 3vw, 2.5rem);
-}
+.help h2 { margin-bottom: 1.5rem; }
 
 .help details { border-top: 1px solid #dedee2; }
 .help details:last-child { border-bottom: 1px solid #dedee2; }
@@ -91,22 +47,13 @@
 }
 .help details[open] summary::after { transform: rotate(225deg); }
 .help details p { max-width: 62ch; padding: 0 1rem 1.25rem 0; }
-.help a {
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-.help a, .help summary:hover { color: #b9141a; }
-.help :focus-visible { outline: 3px solid #d91c22; outline-offset: 3px; }
+.help summary:hover { color: #b9141a; }
 
 @media (max-width: 48rem) {
   .content {
-    width: calc(100% - 2.5rem);
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-    padding-top: 2rem;
   }
-  .support img { height: clamp(8rem, 35vw, 13rem); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

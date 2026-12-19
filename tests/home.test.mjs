@@ -42,6 +42,24 @@ test("the production site serves the public market pages", async (t) => {
   assert.equal(header.match(/href="\/become-a-seller"/g)?.length, 2);
   assert.doesNotMatch(html, /<h1[^>]*>About Nexora/);
 
+  await t.test("each information page has a Home breadcrumb and the correct page label", async () => {
+    const pages = {
+      "/about": "About",
+      "/contact": "Contact",
+      "/become-a-seller": "Become a Seller",
+      "/privacy-policy": "Privacy Policy",
+      "/terms-and-conditions": "Terms and Conditions",
+    };
+    for (const [route, label] of Object.entries(pages)) {
+      const response = await fetch(origin + route);
+      const markup = await response.text();
+      const crumbs = markup.match(/<nav[^>]*aria-label="Breadcrumb".*?<\/nav>/gs);
+      assert.equal(crumbs?.length, 1, route);
+      assert.match(crumbs[0], /href="\/"[^>]*>Home<\/a>/);
+      assert.ok(crumbs[0].includes('aria-current="page">' + label + '</span>'), route);
+    }
+  });
+
   await t.test("public pages share one footer with working links", async () => {
     const footer = html.match(/<footer\b.*?<\/footer>/s)[0];
     assert.match(footer, /nexora-mark\.svg/);
@@ -124,7 +142,7 @@ test("the production site serves the public market pages", async (t) => {
     assert.equal(seller.match(/aria-current="page"[^>]*>Become a Seller<\/a>/g)?.length, 2);
     assert.match(seller, /Applications are not open yet/);
     assert.match(seller, /href="#how-to-apply"[^>]*>See how to apply/);
-    assert.match(seller, /<h2 id="how-to-apply" tabindex="-1">How to apply<\/h2>/);
+    assert.match(seller, /<h2[^>]* id="how-to-apply" tabindex="-1">How to apply<\/h2>/);
     assert.match(seller, /active Buyer account/);
     assert.match(seller, /admin reviews it/);
     assert.match(seller, /each verified sale/);

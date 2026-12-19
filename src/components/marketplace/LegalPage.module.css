@@ -1,36 +1,9 @@
-.page {
-  min-height: var(--page-height);
-  background: white;
-  color: #151517;
-  overflow-wrap: anywhere;
-}
-
 .content {
   display: grid;
   grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.5fr);
   align-items: start;
   gap: clamp(2rem, 7vw, 7rem);
-  width: min(92%, 72rem);
-  margin-inline: auto;
-  padding-block: clamp(2.5rem, 5vw, 5rem);
-}
-
-.contents p {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  margin-bottom: 1rem;
-  font-size: .8125rem;
-  font-weight: 700;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-
-.contents p::before {
-  content: "";
-  width: 2rem;
-  height: 3px;
-  background: #d91c22;
+  max-width: 72rem;
 }
 
 .contents a {
@@ -92,18 +65,6 @@
 }
 
 .policy section p { margin-top: 1rem; }
-.policy a {
-  color: #b9141a;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
-.content :focus-visible {
-  outline: 2px solid #b9141a;
-  outline-offset: 4px;
-}
-
 @media (width > 54rem) and (min-height: 32rem) {
   .contents { position: sticky; top: 6rem; }
 }
@@ -111,8 +72,4 @@
 @media (max-width: 54rem) {
   .content { grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
   .contents a { min-height: 2.75rem; }
-}
-
-@media (max-width: 48rem) {
-  .content { width: calc(100% - 2.5rem); }
 }

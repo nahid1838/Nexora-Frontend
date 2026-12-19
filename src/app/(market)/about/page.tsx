@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageBanner } from "@/components/marketplace/PageBanner";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import ui from "@/components/ui/public.module.css";
 import styles from "./about.module.css";
 
 const introduction =
@@ -26,13 +28,14 @@ const audiences = [
 
 export default function AboutPage() {
   return (
-    <main className={styles.page}>
+    <main className={ui.page}>
       <PageBanner label="About" title="About Nexora" description={introduction} />
-      <section className={styles.purpose} aria-labelledby="purpose-title">
+      <section className={ui.section} aria-labelledby="purpose-title">
         <div className={styles.intro}>
           <div>
-            <p className={styles.label}>Our purpose</p>
-            <h2 id="purpose-title">A head start for your <span>next project.</span></h2>
+            <SectionHeading id="purpose-title" label="Our purpose">
+              A head start for your <span>next project.</span>
+            </SectionHeading>
           </div>
           <p className={styles.story}>
             A designer builds a portfolio template. A photographer turns it into a
@@ -42,7 +45,7 @@ export default function AboutPage() {
         </div>
         <div className={styles.audiences}>
           {audiences.map(({ title, artwork, description }) => (
-            <div className={styles.card} key={title}>
+            <div className={`${ui.card} ${styles.card}`} key={title}>
               <Image src={artwork} alt="" width={560} height={186} unoptimized />
               <div>
                 <h3>{title}</h3>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PageBanner } from "./PageBanner";
+import ui from "@/components/ui/public.module.css";
 import styles from "./LegalPage.module.css";
 
 type LegalPageProps = {
@@ -11,11 +12,11 @@ type LegalPageProps = {
 
 export function LegalPage({ title, description, notice, sections }: LegalPageProps) {
   return (
-    <main className={styles.page}>
+    <main className={ui.page}>
       <PageBanner label={title} title={title} description={description} />
-      <div className={styles.content}>
+      <div className={`${ui.section} ${styles.content}`}>
         <nav className={styles.contents} aria-label="On this page">
-          <p>On this page</p>
+          <p className={ui.label}>On this page</p>
           <ol>
             {sections.map(({ id, title }, index) => (
               <li key={id}>

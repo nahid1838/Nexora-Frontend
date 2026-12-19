@@ -17,29 +17,8 @@
 }
 
 .inner {
-  width: min(92%, 80rem);
-  margin-inline: auto;
   padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(2.25rem, 4vw, 3.5rem);
 }
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-  color: #d2d2d8;
-  font-size: .875rem;
-  font-weight: 500;
-}
-
-.breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.breadcrumb a:hover { text-decoration: underline; text-underline-offset: .3em; }
-.breadcrumb a:focus-visible { outline: 2px solid #ff7278; outline-offset: 3px; }
-.breadcrumb [aria-hidden] { color: #77777f; }
-.breadcrumb [aria-current] { color: #ff858a; }
 
 .inner h1 {
   margin-block: .75rem 1rem;
@@ -70,7 +49,6 @@
 .inner :is(h1, p) { max-width: min(53%, 36rem); }
 
 @media (max-width: 48rem) {
-  .inner { width: calc(100% - 2.5rem); }
   .inner :is(h1, p) { max-width: 35rem; }
   .banner::before {
     inset: 0 0 0 25%;

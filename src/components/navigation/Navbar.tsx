@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/Logo";
 import { loadSession, sessionKey } from "@/lib/auth/session";
 import { AccountMenu, MemberLinks } from "./AccountMenu";
 import { MobileMenu } from "./MobileMenu";
+import ui from "@/components/ui/public.module.css";
 import styles from "./navbar.module.css";
 
 function MarketplaceLinks({ path }: { path: string }) {
@@ -33,7 +34,7 @@ export function Navbar() {
       <Link href="/login" className={styles.login} aria-current={path === "/login" ? "page" : undefined}>
         Log in
       </Link>
-      <Link href="/register" className={styles.register} aria-current={path === "/register" ? "page" : undefined}>
+      <Link href="/register" className={`${ui.primaryAction} ${styles.register}`} aria-current={path === "/register" ? "page" : undefined}>
         Register
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

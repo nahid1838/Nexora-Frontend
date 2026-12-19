@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { CreatorArtwork } from "./CreatorArtwork";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import ui from "@/components/ui/public.module.css";
 import styles from "./seller.module.css";
 
 const description =
@@ -34,21 +36,15 @@ const steps = [
 
 export default function BecomeASellerPage() {
   return (
-    <main className={styles.page}>
+    <main className={ui.page}>
       <div className={styles.banner}>
-        <div className={styles.hero}>
+        <div className={`${ui.container} ${styles.hero}`}>
           <div className={styles.intro}>
-            <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-              <Link href="/">Home</Link>
-              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.5" fill="none" />
-              </svg>
-              <span aria-current="page">Become a Seller</span>
-            </nav>
+            <Breadcrumb label="Become a Seller" />
             <h1>Become a Seller</h1>
             <p>{description}</p>
             <div className={styles.actions}>
-              <a href="#how-to-apply">
+              <a className={ui.primaryAction} href="#how-to-apply">
                 See how to apply
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 4v16m-7-7 7 7 7-7" stroke="currentColor" strokeWidth="2"
@@ -62,10 +58,11 @@ export default function BecomeASellerPage() {
         </div>
       </div>
 
-      <section className={styles.benefits} aria-labelledby="benefits-title">
+      <section className={`${ui.section} ${styles.benefits}`} aria-labelledby="benefits-title">
         <div>
-          <p className={styles.label}>Seller benefits</p>
-          <h2 id="benefits-title">Your own digital storefront.</h2>
+          <SectionHeading id="benefits-title" label="Seller benefits">
+            Your own digital storefront.
+          </SectionHeading>
           <ul>
             {benefits.map(benefit => (
               <li key={benefit}>
@@ -95,8 +92,8 @@ export default function BecomeASellerPage() {
         </div>
       </section>
 
-      <section className={styles.process} aria-labelledby="how-to-apply">
-        <h2 id="how-to-apply" tabIndex={-1}>How to apply</h2>
+      <section className={`${ui.section} ${styles.process}`} aria-labelledby="how-to-apply">
+        <h2 className={ui.heading} id="how-to-apply" tabIndex={-1}>How to apply</h2>
         <p>Here’s what to expect when applications open.</p>
         <ol>
           {steps.map(({ title, text }, index) => (

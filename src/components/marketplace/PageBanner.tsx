@@ -1,26 +1,20 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import ui from "@/components/ui/public.module.css";
 import styles from "./PageBanner.module.css";
 
 type PageBannerProps = {
   label: string;
   title: string;
   description: string;
-  children?: ReactNode;
 };
 
-export function PageBanner({ label, title, description, children }: PageBannerProps) {
+export function PageBanner({ label, title, description }: PageBannerProps) {
   return (
     <div className={styles.banner}>
-      <div className={styles.inner}>
-        <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-          <Link href="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{label}</span>
-        </nav>
+      <div className={`${ui.container} ${styles.inner}`}>
+        <Breadcrumb label={label} />
         <h1>{title}</h1>
         <p>{description}</p>
-        {children}
       </div>
     </div>
   );
