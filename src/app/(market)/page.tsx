@@ -5,6 +5,7 @@ import { MarketplaceHighlights } from "@/components/marketplace/MarketplaceHighl
 import { WhyChooseNexora } from "@/components/marketplace/WhyChooseNexora";
 import { RecentlyAdded } from "@/components/marketplace/RecentlyAdded";
 import { CustomerReviews } from "@/components/marketplace/CustomerReviews";
+import { SellerCta } from "@/components/marketplace/SellerCta";
 import { getHighlights } from "@/components/marketplace/getHighlights";
 import styles from "@/components/marketplace/Discovery.module.css";
 
@@ -29,6 +30,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense fallback={<p role="status" className={styles.loading}>Loading customer reviews…</p>}>
         <CustomerReviews highlightsPromise={highlightsPromise} />
       </Suspense>
+      <SellerCta />
     </main>
   );
 }

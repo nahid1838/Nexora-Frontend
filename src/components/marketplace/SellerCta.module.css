@@ -1,0 +1,106 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+  width: min(92%, 80rem);
+  margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  color: white;
+  background: radial-gradient(ellipse 45% 95% at 82% 60%, #861325, transparent), #101012;
+}
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#ffffff30 1px, transparent 1px) 0 0 / 17px 17px;
+  mask-image: linear-gradient(90deg, transparent 40%, black);
+}
+.copy { min-width: 0; padding: clamp(2rem, 4.5vw, 4rem) 0 clamp(2rem, 4.5vw, 4rem) clamp(2rem, 5vw, 4.5rem); }
+.label {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.label::before { content: ""; width: 2rem; height: 3px; background: #ff4454; }
+.copy h2 {
+  margin: 1rem 0;
+  font-size: clamp(2.1rem, 4vw, 3.65rem);
+  font-weight: 760;
+  letter-spacing: -.055em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+.copy h2 span { color: #ff5260; }
+.description { color: #dedde2; max-width: 45ch; line-height: 1.65; }
+.description strong { color: white; font-weight: 650; }
+.form, .copy > .action { margin-top: 1.6rem; }
+.form label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .5rem; }
+.controls {
+  display: flex;
+  max-width: 32rem;
+  gap: .5rem;
+  padding: .375rem;
+  border-radius: 1rem;
+  background: white;
+}
+.controls input { flex: 1; min-width: 0; padding: .7rem; color: #101012; font-size: 1rem; border-radius: .65rem; }
+.controls input::placeholder { color: #65646c; }
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: .8rem 1.25rem;
+  border-radius: .7rem;
+  background: #d91c22;
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+.action:hover { background: #b8121d; }
+.action:focus-visible, .controls input:focus-visible { outline: 3px solid #101012; outline-offset: 1px; }
+.copy > .action:focus-visible { outline-color: white; }
+.art { width: 100%; max-width: 33rem; justify-self: center; }
+@media (max-width: 57rem) {
+  .banner { grid-template-columns: 61% 39%; }
+  .action { padding-inline: .9rem; }
+}
+@media (max-width: 45rem) {
+  .banner {
+    grid-template-columns: minmax(0, 1fr);
+    background: radial-gradient(ellipse 75% 42% at 50% 12%, #861325, transparent), #101012;
+  }
+  .banner::before { mask-image: linear-gradient(black, transparent 50%); }
+  .art { grid-row: 1; width: min(80%, 17rem); }
+  .copy { padding: .75rem clamp(1.2rem, 6vw, 3rem) 2rem; }
+}
+@media (max-width: 30rem) {
+  .controls { flex-direction: column; padding: 0; background: transparent; gap: .75rem; }
+  .controls input { background: white; }
+  .controls input:focus-visible, .action:focus-visible { outline-color: #ff98a0; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop { transition: transform .4s ease; }
+  .banner:is(:hover, :focus-within) .shop { transform: translateY(-8px); }
+  @supports (animation-timeline: view()) {
+    .art {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+  .action span { transition: transform .2s ease; }
+  .action:hover span { transform: translate(2px, -2px); }
+}
+@keyframes rise {
+  from { transform: translateY(16px); opacity: .55; }
+  to { transform: translateY(0); opacity: 1; }
+}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import ui from "@/components/ui/public.module.css";
 import { ApiError } from "@/lib/api/client";
 import { submitApplication, type Application } from "./application-api";
+import { takeStoreName } from "./storeNameDraft";
 import styles from "./application.module.css";
 
 type Props = {
@@ -21,19 +22,22 @@ export function ApplicationForm({ userId, previousName, login, onSuccess, onConf
   const description = useRef<HTMLTextAreaElement>(null);
   const draftKey = "seller-draft-" + userId;
 
-  // Restore only this Buyer's non-contact fields after an expired session.
+  // Keep any description saved after a session expiry, but prefer the new homepage name.
   useEffect(() => {
+    if (!name.current || !description.current) return;
+    const storeName = takeStoreName(userId);
+    if (storeName) name.current.value = storeName;
     try {
       const saved = sessionStorage.getItem(draftKey);
-      if (!saved || !name.current || !description.current) return;
+      if (!saved) return;
       const draft = JSON.parse(saved);
-      name.current.value = draft.storeName;
+      if (!storeName) name.current.value = draft.storeName;
       description.current.value = draft.description;
       sessionStorage.removeItem(draftKey);
     } catch {
       // Storage can be disabled. The form still works without it.
     }
-  }, [draftKey]);
+  }, [draftKey, userId]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
