@@ -1,0 +1,69 @@
+.page {
+  min-height: 65vh;
+  background: #f7f7f8;
+  color: #18181b;
+  padding: clamp(1.25rem, 3vw, 2.75rem) 4% clamp(3rem, 6vw, 5rem);
+  overflow-wrap: anywhere;
+}
+.page > * { max-width: 80rem; margin-inline: auto; }
+.page a:focus-visible { outline: 3px solid #c41924; outline-offset: 3px; }
+.profile, .message {
+  border: 1px solid #e6e5e8;
+  border-radius: 1.5rem;
+  background: white;
+  box-shadow: 0 8px 28px #21151808;
+  overflow: hidden;
+  --inset: clamp(1.3rem, 4vw, 3.5rem);
+}
+.cover {
+  height: clamp(8.5rem, 14vw, 12rem);
+  padding: clamp(1.1rem, 2vw, 1.8rem) var(--inset);
+  background: linear-gradient(90deg, #101012 0%, #101012e8 20%, transparent 75%),
+    url("/brand/ribbon.svg") right center / auto 175% no-repeat,
+    radial-gradient(ellipse at 85% 85%, #670e1a, #101012 70%);
+}
+.cover a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: .9rem;
+  font-weight: 600;
+  color: white;
+  text-shadow: 0 1px 4px #000;
+}
+.cover a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.identity { margin-top: clamp(-3.5rem, -5vw, -2.5rem); padding: 0 var(--inset) clamp(1.5rem, 3vw, 2.5rem); }
+.page h1 {
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  font-weight: 760;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+  margin: 1.15rem 0 .75rem;
+}
+.identity p, .message p { max-width: 72ch; color: #54535e; line-height: 1.7; white-space: pre-line; }
+.listings { scroll-margin-top: 6rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+.listings > h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem;
+  margin-bottom: 1.3rem;
+  font-weight: 740;
+  font-size: clamp(1.5rem, 2.7vw, 2rem);
+  letter-spacing: -.04em;
+}
+.listings h2 span {
+  background: #ffe5e8;
+  color: #a20a19;
+  border-radius: 2rem;
+  padding: .25rem .7rem;
+  letter-spacing: normal;
+  font-size: 1rem;
+}
+.pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+.pages a, .message a, .listings > section a { color: #af111d; font-weight: 650; padding-block: .8rem; }
+.message { padding: var(--inset); }
+@media (prefers-reduced-motion: no-preference) {
+  .identity, .listings { animation: appear .3s ease-out; }
+}
+@keyframes appear { from { transform: translateY(8px); opacity: .6; } }

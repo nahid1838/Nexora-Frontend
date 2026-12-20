@@ -8,6 +8,7 @@ export type ProductSummary = {
   category: string;
   thumbnail: string;
   seller: string;
+  sellerId: string;
   ratingCount: number;
   averageRating: number | null;
   regular: number;
@@ -43,7 +44,9 @@ export function ProductCard({ product, trending = false }: { product: ProductSum
           ) : <span>No ratings yet</span>}
         </div>
         <h3 title={product.name}>{product.name}</h3>
-        <p className={styles.seller} title={product.seller}>By {product.seller}</p>
+        <p className={styles.seller} title={product.seller}>
+          By <Link href={"/creators/" + product.sellerId} prefetch={false}>{product.seller}</Link>
+        </p>
         <div className={styles.bottom}>
           <p className={styles.price}>
             <strong>{price(product.effectivePrice)}</strong>

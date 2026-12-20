@@ -76,6 +76,14 @@
   margin-bottom: 1.25rem;
   box-shadow: 0 0 0 4px white, 0 0 0 5px #fac5c9, 0 8px 24px #9f19211a;
 }
+.avatar.large {
+  width: clamp(5rem, 10vw, 7rem);
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  background: linear-gradient(140deg, #ed3543, #8b0014);
+  margin-bottom: 0;
+}
 .avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .creator h3 {
   font-weight: 670;

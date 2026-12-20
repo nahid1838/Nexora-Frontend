@@ -9,7 +9,6 @@ import { ProductGallery } from "@/components/marketplace/ProductGallery";
 import styles from "./product.module.css";
 
 type Product = ProductSummary & {
-  sellerId: string;
   shortDescription: string;
   description: string;
   previews: string[];
@@ -70,7 +69,7 @@ export default async function ProductDetails({ params }: PageProps<"/products/[i
         <section className={styles.panel} aria-labelledby="product-title">
           <p className={styles.category}>{product.category}</p>
           <h1 id="product-title">{product.name}</h1>
-          <p>By <Link href={"/explore?sellerId=" + product.sellerId + "#discover"}>{product.seller}</Link></p>
+          <p>By <Link href={"/creators/" + product.sellerId}>{product.seller}</Link></p>
           <p className={styles.rating}>
             {product.ratingCount > 0 && product.averageRating !== null ? (
               <><span aria-hidden="true">★ </span>{product.averageRating.toFixed(1)} out of 5 · {product.ratingCount} verified {product.ratingCount === 1 ? "rating" : "ratings"}</>

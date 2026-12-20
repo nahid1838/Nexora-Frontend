@@ -7,7 +7,7 @@ import next from "next";
 test("the homepage renders approved catalog results, empty data and errors separately", async t => {
   const products = Array.from({ length: 6 }, (_, index) => ({
     id: String(index + 1).padStart(24, "0"), name: "Test collection " + index,
-    seller: "Studio", category: "Icons", thumbnail: "https://i.ibb.co/test/art.webp",
+    seller: "Studio", sellerId: "000000000000000000000002", category: "Icons", thumbnail: "https://i.ibb.co/test/art.webp",
     regular: 12000, effectivePrice: index ? 12000 : 8050, discountPrice: index ? null : 8050,
     ratingCount: index ? 0 : 7, averageRating: index ? null : 4.5,
   }));
@@ -33,6 +33,21 @@ test("the homepage renders approved catalog results, empty data and errors separ
     if (request.url === "/api/categories") {
       response.setHeader("Content-Type", "application/json");
       response.end(JSON.stringify({ data: [{ id: "1", name: "Icons", slug: "icons", productCount: 6 }] }));
+      return;
+    }
+    if (request.url.startsWith("/api/creators/")) {
+      const url = new URL(request.url, "http://localhost");
+      const page = Number(url.searchParams.get("page"));
+      const found = url.pathname.endsWith(products[1].id);
+      const total = mode === "empty" ? 0 : 7;
+      response.writeHead(mode === "error" ? 503 : found ? 200 : 404, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({
+        data: {
+          id: products[1].id, name: "Studio", image: null, description: "Independent icon designer",
+          productCount: total, products: !total || page > 2 ? [] : page === 2 ? products.slice(0, 1) : products,
+        },
+        meta: { total, page, pageSize: 6, totalPages: Math.ceil(total / 6) },
+      }));
       return;
     }
     if (request.url.startsWith("/api/products/")) {
@@ -113,7 +128,7 @@ test("the homepage renders approved catalog results, empty data and errors separ
     const detail = (await home("products/" + products[0].id)).replaceAll("<!-- -->", "");
     for (const value of ["Test collection 0 | Nexora", "A small icon set", "Includes editable vector files.",
       "Figma", "outline", "4.5 out of 5", "1.00 MiB", "10 Oct 2026", "Show preview 2 of 2",
-      "sellerId=" + products[1].id, "Buy Now", "Add to Cart"]) assert.ok(detail.includes(value), value);
+      "/creators/" + products[1].id, "Buy Now", "Add to Cart"]) assert.ok(detail.includes(value), value);
     assert.doesNotMatch(detail, /never-expose-this/);
     for (const id of ["invalid", products[2].id]) {
       const missing = await home("products/" + id);
@@ -121,8 +136,26 @@ test("the homepage renders approved catalog results, empty data and errors separ
       assert.doesNotMatch(missing, /Includes editable/);
     }
   });
+  const storePath = "creators/" + products[1].id;
+  await t.test("creator pages link to public products and paginate within the same store", async () => {
+    assert.ok(html.includes('href="/' + storePath + '"'));
+    const first = await home(storePath);
+    assert.match(first, /<h1>Studio<\/h1>/);
+    assert.match(first, /Studio \| Nexora/);
+    assert.match(first, /Independent icon designer/);
+    assert.ok(first.includes("/" + storePath + "?page=2#listings"));
+    assert.equal(first.match(/<article /g)?.length, 6);
+    assert.ok(first.includes('href="/products/' + products[0].id + '"'));
+    const second = await home(storePath + "?page=2");
+    assert.equal(second.match(/<article /g)?.length, 1);
+    assert.ok(second.includes("/" + storePath + "?page=1#listings"));
+    assert.match(await home(storePath + "?page=3"), /View the first page/);
+    assert.match(await home("creators/" + products[2].id), /Store not found/);
+    assert.match(await home("creators/invalid"), /Store not found/);
+  });
   paths.length = 0;
   mode = "empty";
+  assert.match(await home(storePath), /No products yet/);
   const search = await fetch("http://127.0.0.1:" + site.address().port + "/?q=studio&category=icons");
   assert.match(await search.text(), /No matching products/);
   assert.deepEqual(paths.sort(), [defaultPath, defaultPath + "&q=studio&category=icons"]);
@@ -134,6 +167,7 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.match(empty, /after the first verified sales/);
   assert.match(empty, /once their first products are approved/);
   mode = "error";
+  assert.match(await home(storePath), /Store unavailable/);
   assert.match(await home("products/" + products[0].id), /Product details are unavailable/);
   const failure = await home();
   assert.match(failure, /Products are unavailable/);

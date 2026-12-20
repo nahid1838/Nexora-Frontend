@@ -40,7 +40,7 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
                 <CreatorPhoto name={creator.name} image={creator.image} />
                 <h3 title={creator.name}>{creator.name}</h3>
                 <p>{creator.productCount} {creator.productCount === 1 ? "product" : "products"}</p>
-                <Link href={"/explore?sellerId=" + creator.id + "#discover"} prefetch={false}
+                <Link href={"/creators/" + creator.id} prefetch={false}
                   aria-label={"Visit Store for " + creator.name}>Visit Store <span aria-hidden="true">↗</span></Link>
               </li>
             ))}

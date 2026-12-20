@@ -74,6 +74,8 @@
   letter-spacing: -.035em;
 }
 .seller { color: #595861; font-size: .9rem; margin-bottom: 1.25rem; }
+.seller a { font-weight: 600; text-underline-offset: .2rem; }
+.seller a:is(:hover, :focus-visible) { color: #b21220; text-decoration: underline; }
 .store { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .store h3 { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
 .store a { flex: none; color: #ad101b; padding-block: .75rem; font-weight: 600; }
