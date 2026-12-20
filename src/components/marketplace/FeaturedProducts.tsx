@@ -1,27 +1,16 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import ui from "@/components/ui/public.module.css";
-import { serverApi } from "@/lib/api/server";
-import type { PaginatedResult } from "@/lib/api/client";
-import { ProductGrid, type ProductSummary } from "./ProductCard";
+import { getCatalogPage } from "./getCatalogPage";
+import { ProductGrid } from "./ProductCard";
 import styles from "./ProductCard.module.css";
 
 type Props = { filters: Record<string, string>; page: number };
 
 export async function FeaturedProducts({ filters, page }: Props) {
-  await connection();
-  let products: ProductSummary[];
-  let totalPages: number;
-  try {
-    // The public API filters out unpublished listings before applying the limit.
-    const response = await serverApi.get<PaginatedResult<ProductSummary>>("/products", {
-      params: { page, pageSize: 6, ...filters },
-    });
-    products = response.data.data;
-    totalPages = response.data.meta.totalPages;
-    if (!Array.isArray(products)) throw new Error("Invalid catalog response");
-  } catch {
+  const defaultPage = page === 1 && Object.keys(filters).length === 0;
+  const result = defaultPage ? await getCatalogPage() : await getCatalogPage(page, filters);
+  if (!result) {
     return (
       <div className={styles.notice}>
         <EmptyState title="Products are unavailable" message="We couldn’t load the marketplace. Please try again."
@@ -34,6 +23,7 @@ export async function FeaturedProducts({ filters, page }: Props) {
     );
   }
 
+  const { products, totalPages } = result;
   if (!products.length) {
     if (Object.keys(filters).length || page > 1) {
       return (
