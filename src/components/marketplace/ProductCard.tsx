@@ -1,0 +1,65 @@
+import { ProductCover, ProductPreview } from "./ProductPreview";
+import styles from "./ProductCard.module.css";
+
+export type ProductSummary = {
+  id: string;
+  name: string;
+  category: string;
+  thumbnail: string;
+  seller: string;
+  ratingCount: number;
+  averageRating: number | null;
+  regular: number;
+  discountPrice: number | null;
+  effectivePrice: number;
+};
+
+const taka = new Intl.NumberFormat("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+// API prices are integer poisha. Keep calculations in poisha until display.
+function price(poisha: number) {
+  return "৳" + taka.format(poisha / 100);
+}
+
+export function ProductCard({ product }: { product: ProductSummary }) {
+  const onSale = product.discountPrice !== null && product.effectivePrice < product.regular;
+  const rated = product.ratingCount > 0 && product.averageRating !== null;
+
+  return (
+    <article className={styles.card}>
+      <div className={styles.cover}>
+        <ProductCover src={product.thumbnail} />
+        {onSale && <span className={styles.sale}>On sale</span>}
+      </div>
+      <div className={styles.body}>
+        <div className={styles.meta}>
+          <span className={styles.category} title={product.category}>{product.category}</span>
+          {rated ? (
+            <span className={styles.rating} aria-label={product.averageRating + " out of 5, " + product.ratingCount + " ratings"}>
+              <span aria-hidden="true">★</span> {product.averageRating?.toFixed(1)} ({product.ratingCount})
+            </span>
+          ) : <span>No ratings yet</span>}
+        </div>
+        <h2 title={product.name}>{product.name}</h2>
+        <p className={styles.seller} title={product.seller}>By {product.seller}</p>
+        <div className={styles.bottom}>
+          <p className={styles.price}>
+            <strong>{price(product.effectivePrice)}</strong>
+            {onSale && <del>{price(product.regular)}</del>}
+          </p>
+          <ProductPreview id={product.id} name={product.name} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ProductGrid({ products }: { products: ProductSummary[] }) {
+  return (
+    <div className={styles.container}>
+      <div className={styles.grid}>
+        {products.map(product => <ProductCard key={product.id} product={product} />)}
+      </div>
+    </div>
+  );
+}
