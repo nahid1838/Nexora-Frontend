@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { searchUrl } from "./searchUrl";
 import styles from "./Discovery.module.css";
 
 export type Category = { id: string; slug: string; name: string; productCount: number };
@@ -30,9 +31,9 @@ type Props = { categories: Category[] | null; active: string; query: string };
 export function CategoryNav({ categories, active, query }: Props) {
   const total = categories?.reduce((sum, item) => sum + item.productCount, 0);
   const shortcuts = [
-    { id: "recent", name: "New arrivals", filter: "sort=recent" },
-    { id: "best", name: "Best sellers", filter: "sort=best" },
-    { id: "sale", name: "On sale", filter: "onSale=true" },
+    { id: "recent", name: "New arrivals", href: searchUrl(query, { sort: "recent" }) },
+    { id: "best", name: "Best sellers", href: searchUrl(query, { sort: "best" }) },
+    { id: "sale", name: "On sale", href: searchUrl(query, { onSale: "true" }) },
   ];
   return (
     <nav aria-label="Product categories" className={styles.nav}>
@@ -46,24 +47,20 @@ export function CategoryNav({ categories, active, query }: Props) {
         <button type="submit">Go</button>
       </form>
       <div className={styles.links}>
-        <Link href="/explore#discover" aria-current={active === "all" ? "true" : undefined}>
+        <Link href={searchUrl(query)} aria-current={active === "all" ? "true" : undefined}>
           <Icon name="all" />All products {total !== undefined && <span>{total}</span>}
         </Link>
-        {categories?.map(item => {
-          const params = new URLSearchParams({ category: item.slug });
-          if (query) params.set("q", query);
-          return (
-            <Link key={item.id} href={"/explore?" + params + "#discover"} prefetch={false}
-              aria-current={active === item.slug ? "true" : undefined}>
-              <Icon name={item.slug} />{item.name}
-            </Link>
-          );
-        })}
+        {categories?.map(item => (
+          <Link key={item.id} href={searchUrl(query, { category: item.slug })} prefetch={false}
+            aria-current={active === item.slug ? "true" : undefined}>
+            <Icon name={item.slug} />{item.name}
+          </Link>
+        ))}
         {!categories && <p role="status">Categories unavailable</p>}
       </div>
       <div className={styles.links}>
         {shortcuts.map(item => (
-          <Link key={item.id} href={"/explore?" + item.filter + "#discover"} prefetch={false}
+          <Link key={item.id} href={item.href} prefetch={false}
             aria-current={active === item.id ? "true" : undefined}>
             <Icon name={item.id} />{item.name}
           </Link>

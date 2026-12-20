@@ -114,6 +114,17 @@
   border-radius: 1rem;
   padding: .12rem .55rem;
 }
+.keyword {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-bottom: .75rem;
+}
+.keyword p { overflow-wrap: anywhere; }
+.keyword a { color: #ad101b; font-weight: 650; padding-block: .65rem; font-size: .92rem; }
+.keyword a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .results { padding: var(--space); min-width: 0; }
 .loading { padding: 3rem; min-height: 24rem; }
 @media (max-width: 60rem) {

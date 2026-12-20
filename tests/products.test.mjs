@@ -113,6 +113,16 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.match(await home("?creatorPage=1"), /Show featured/);
   await home("?sellerId=" + products[0].id);
   assert.ok(paths.includes(defaultPath + "&sellerId=" + products[0].id));
+  await t.test("search restores the keyword and keeps it in category and shortcut links", async () => {
+    const result = (await home("explore?q=%20A+%26+B%20&category=icons&page=2")).replaceAll("<!-- -->", "");
+    assert.match(result, /name="q"[^>]*value="A &amp; B"/);
+    assert.match(result, /Results for <strong>“A &amp; B”<\/strong>/);
+    assert.match(result, /href="\/explore\?category=icons#discover"[^>]*>Clear search/);
+    assert.match(result, /href="\/explore\?sort=best&amp;q=A\+%26\+B#discover"/);
+    assert.match(result, /href="\/explore\?category=icons&amp;q=A\+%26\+B#discover"/);
+    assert.ok(paths.includes("/api/products?page=2&pageSize=6&q=A+%26+B&category=icons"));
+    assert.doesNotMatch(await home("explore?q=+++"), /Clear search/);
+  });
   await t.test("Explore keeps filters across pages and links to full details", async () => {
     const explore = (await home("explore?q=studio&category=icons")).replaceAll("<!-- -->", "");
     assert.match(explore, /<h1>Explore Products<\/h1>/);
