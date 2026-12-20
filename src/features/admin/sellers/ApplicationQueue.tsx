@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AdminIcon } from "../AdminIcon";
 import { ApplicationDialog } from "./ApplicationDialog";
 import { listApplications, type Filter } from "./reviewApi";
-import styles from "./applications.module.css";
+import styles from "../review.module.css";
 
 const filters: Filter[] = ["Pending", "Approved", "Rejected", "All"];
 

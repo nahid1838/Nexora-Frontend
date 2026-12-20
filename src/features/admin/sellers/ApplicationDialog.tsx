@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/client";
 import { AdminIcon } from "../AdminIcon";
 import { inspectApplication, reviewApplication, type Decision } from "./reviewApi";
-import styles from "./applications.module.css";
+import styles from "../review.module.css";
 
 type Props = {
   memberId: string;

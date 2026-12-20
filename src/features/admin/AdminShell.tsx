@@ -14,6 +14,7 @@ const sections = [
     { href: dashboard, label: "Overview", icon: "overview" },
     { href: dashboard + "/users", label: "Users", icon: "users" },
     { href: dashboard + "/sellers", label: "Sellers", icon: "store" },
+    { href: dashboard + "/products", label: "Products", icon: "catalog" },
     { href: dashboard + "/profile", label: "My profile", icon: "user" },
   ] },
   { title: "Marketplace", links: [
@@ -22,8 +23,13 @@ const sections = [
   ] },
 ] as const;
 
+function activePage(path: string) {
+  const products = dashboard + "/products";
+  return path.startsWith(products + "/") ? products : path;
+}
+
 function Navigation({ close }: { close?: () => void }) {
-  const path = usePathname();
+  const path = activePage(usePathname());
   return (
     <nav className={styles.nav} aria-label="Admin navigation">
       <div className={styles.brand}>
@@ -70,7 +76,7 @@ export function AdminShell({ name, initialTheme, children }: Props) {
   const drawer = useRef<HTMLDialogElement>(null);
   const profile = useRef<HTMLDivElement>(null);
   const path = usePathname();
-  const current = sections.flatMap(section => [...section.links]).find(link => link.href === path);
+  const current = sections.flatMap(section => [...section.links]).find(link => link.href === activePage(path));
   const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 
   useEffect(() => {
