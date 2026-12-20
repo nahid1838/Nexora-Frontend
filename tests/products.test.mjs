@@ -14,9 +14,14 @@ test("the homepage renders approved catalog results, empty data and errors separ
   let path;
   let mode = "products";
   const api = createServer((request, response) => {
+    if (request.url === "/api/categories") {
+      response.setHeader("Content-Type", "application/json");
+      response.end(JSON.stringify({ data: [{ id: "1", name: "Icons", slug: "icons", productCount: 6 }] }));
+      return;
+    }
     path = request.url;
     response.writeHead(mode === "error" ? 503 : 200, { "Content-Type": "application/json" });
-    response.end(JSON.stringify({ data: mode === "products" ? products : [] }));
+    response.end(JSON.stringify({ data: mode === "products" ? products : [], meta: { totalPages: 1 } }));
   });
   api.listen(0, "127.0.0.1");
   await once(api, "listening");
@@ -38,7 +43,12 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.match(html, /No ratings yet/);
   assert.match(html, /4.5 out of 5, 7 ratings/);
   assert.match(html, /View Details for Test collection 0/);
+  assert.match(html, /role="search"/);
+  assert.match(html, /category=icons#discover/);
   mode = "empty";
+  const search = await fetch("http://127.0.0.1:" + site.address().port + "/?q=studio&category=icons");
+  assert.match(await search.text(), /No matching products/);
+  assert.equal(path, "/api/products?page=1&pageSize=6&q=studio&category=icons");
   assert.match(await home(), /No products yet/);
   mode = "error";
   assert.match(await home(), /Products are unavailable/);

@@ -49,7 +49,9 @@ test("the production site serves the public market pages", async (t) => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /text\/html/);
   const html = await response.text();
-  assert.match(html, /<h1[^>]*>Featured <span[^>]*>products<\/span><\/h1>/);
+  assert.match(html, /<h1[^>]*>Digital assets for/);
+  assert.match(html, /href="#discover"[^>]*>Explore Products/);
+  assert.match(html, /marketplace-desk.webp/);
   assert.match(html, /Nexora marketplace/);
   assert.match(html, /Discover\. Create\. Elevate\./);
   assert.match(html, /nexora-mark\.svg/);
