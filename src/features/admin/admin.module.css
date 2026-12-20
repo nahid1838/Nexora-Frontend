@@ -43,14 +43,14 @@
   overflow-y: auto;
 }
 .nav { padding: 1rem; min-height: 100%; }
-.brand, .brand a, .item, .header, .header button, .shortcut, .welcome span, .welcome a {
+.brand, .brand a, .item, .header, .header button {
   display: flex;
   align-items: center;
   gap: .8rem;
 }
 .brand { justify-content: space-between; padding: .5rem .6rem; }
 .brand a { font-weight: 800; font-size: 1.3rem; letter-spacing: -.055em; gap: .65rem; }
-.nav p, .welcome span {
+.nav p {
   font-size: .69rem;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -64,7 +64,7 @@
   font-weight: 550;
   margin-block: .25rem;
 }
-.item:hover, .dropdown > :is(a,button):hover, .shortcut:hover { color: var(--accent); background: var(--canvas); }
+.item:hover, .dropdown > :is(a,button):hover { color: var(--accent); background: var(--canvas); }
 .item[aria-current] { background: var(--active); color: white; box-shadow: 0 6px 15px #464be52b; }
 .drawer { inset: 0 auto 0 0; margin: 0; border: 0; width: min(18rem, 92vw); height: 100dvh; max-height: none; border-radius: 0 1.4rem 1.4rem 0; }
 .drawer::backdrop { background: #090b26a6; }
@@ -92,34 +92,11 @@ body:has(.drawer[open]) { overflow: hidden; }
   min-width: 11rem;
 }
 .dropdown > :is(a,button) { display: block; background: transparent; width: 100%; text-align: left; padding: .8rem 1rem; border-radius: .85rem; font-size: .9rem; }
-.overview { display: grid; grid-template-columns: 3fr 2fr; gap: var(--gap); }
-.panel, .welcome { min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); }
+.panel { min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); }
 .panel h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -.035em; }
-.shortcut { padding: .8rem .5rem; border-radius: .9rem; font-size: .92rem; font-weight: 550; }
-.shortcut svg:first-child { width: 38px; height: 38px; padding: 9px; background: var(--canvas); color: var(--accent); border-radius: .75rem; }
-.shortcut svg:last-child { margin-left: auto; }
 .details > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
 .details dt { color: var(--muted); }
 .details dd { font-weight: 600; overflow-wrap: anywhere; }
-.welcome {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 1.4rem;
-  background: linear-gradient(115deg, #3337bc, #484dea 68%, #7578fc);
-  color: white;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-.welcome h2 { font-weight: 700; font-size: clamp(1.7rem, 2.8vw, 2.6rem); line-height: 1.15; letter-spacing: -.055em; margin: 1rem 0 1.75rem; max-width: 78%; overflow-wrap: anywhere; }
-.welcome a { border-radius: .9rem; background: white; color: #3136ac; font-weight: 650; font-size: .86rem; padding: .85rem 1rem; }
-.welcome a:focus-visible { outline-color: white; }
-.art { position: absolute; z-index: -1; right: -6%; width: 32%; aspect-ratio: 1; transform: rotate(-26deg); }
-.art i { position: absolute; inset: 0; border-radius: 24%; border: 1px solid #ffffff66; background: linear-gradient(140deg,#ffffff52,transparent 70%); box-shadow: 0 18px 48px #2526a830; }
-.art i:first-child { transform: translate(-18%, -18%); }
-.art i:last-child { transform: translate(18%, 18%); }
 @media (min-width: 1024px) {
   .shell[data-collapsed="true"] { grid-template-columns: 5.25rem minmax(0, 1fr); }
   .shell[data-collapsed="true"] .sidebar :is(.brand,.item) { justify-content: center; padding-inline: 0; }
@@ -132,7 +109,6 @@ body:has(.drawer[open]) { overflow: hidden; }
   .header .mobile { display: flex; }
 }
 @media (max-width: 740px) {
-  .overview { grid-template-columns: minmax(0,1fr); }
   .account span:nth-child(2), .account > svg, .date span:first-child { display: none; }
   .date span:last-child { display: block; }
   .date { font-size: .75rem; }
@@ -140,13 +116,10 @@ body:has(.drawer[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .shell { transition: background-color .2s, grid-template-columns .2s; }
-  .item, .shortcut, .welcome a { transition: background-color .18s, transform .18s; }
-  .welcome a:hover, .shortcut:hover { transform: translateY(-2px); }
-  .drawer[open], .dropdown:popover-open, .overview, .details { animation: enter .22s ease-out; }
-  .art { animation: drift 7s ease-in-out infinite alternate; }
+  .item { transition: background-color .18s, transform .18s; }
+  .drawer[open], .dropdown:popover-open, .details { animation: enter .22s ease-out; }
 }
 @keyframes enter { from { opacity: 0; translate: 0 6px; } }
-@keyframes drift { to { transform: translateY(6%) rotate(-15deg); } }
 
 @media (prefers-color-scheme: dark) {
   .shell[data-theme="system"] {

@@ -1,0 +1,120 @@
+.grid, .cards {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  font-variant-numeric: tabular-nums;
+}
+.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards > div {
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 1.4rem;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 6px 22px #21226606;
+}
+.cards dt { font-size: .94rem; font-weight: 550; color: var(--muted); }
+.cards svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: .9rem;
+  background: var(--canvas);
+  color: var(--accent);
+  margin-bottom: 1.15rem;
+}
+.cards dd { font-size: clamp(1.7rem, 3vw, 2.5rem); letter-spacing: -.05em; font-weight: 700; overflow-wrap: anywhere; }
+.cards > div:first-child {
+  color: white;
+  background: radial-gradient(circle at 95% 0, #ffffff22, transparent 60%), var(--active);
+}
+.cards > div:first-child dt { color: white; }
+.cards > div:first-child svg { background: white; color: #464be5; }
+.retry { margin-top: 1rem; padding: .75rem 1.2rem; border-radius: .8rem; background: var(--active); color: white; }
+.caption, .empty { color: var(--muted); font-size: .85rem; }
+.empty { display: grid; place-items: center; min-height: 10rem; text-align: center; }
+.ring {
+  display: grid;
+  place-items: center;
+  width: min(100%, 10.5rem);
+  margin: 1.25rem auto;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.ring span {
+  background: var(--panel);
+  width: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-size: 1.55rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ring small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.legend, .roles { display: grid; gap: .65rem; }
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.legend i { width: .65rem; height: .65rem; border-radius: 50%; flex-shrink: 0; }
+.legend strong { margin-left: auto; }
+.roles { gap: 1.5rem; padding-top: .75rem; }
+.roles > div { display: grid; grid-template-columns: 1fr auto; gap: .6rem; font-size: .9rem; }
+.roles dd { font-weight: 700; }
+.roles dd:last-child { grid-column: 1 / -1; background: var(--canvas); border-radius: 1rem; }
+.roles span { display: block; height: .55rem; border-radius: inherit; background: var(--accent); }
+.roles > div:nth-child(2) span { background: #36aac0; }
+.roles > div:nth-child(3) span { background: #ef6777; }
+.chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 1.5rem 0 2rem;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
+}
+.chart li {
+  position: relative;
+  height: 10rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: .8rem;
+}
+.chart time { position: absolute; top: calc(100% + .5rem); color: var(--muted); }
+.chart strong { font-size: .78rem; padding-bottom: .35rem; }
+.chart span[aria-hidden] {
+  width: min(60%, 2.25rem);
+  height: calc(var(--size) * .82);
+  border-radius: .65rem .65rem 0 0;
+  background: var(--accent);
+  transform-origin: bottom;
+}
+.chart li:last-child span[aria-hidden] { background: repeating-linear-gradient(45deg, var(--accent) 0 4px, var(--panel) 4px 6px); }
+@media (prefers-reduced-motion: no-preference) {
+  .chart span[aria-hidden] { animation: grow .45s ease-out; }
+  .cards > div { transition: transform .2s; }
+  .cards > div:hover { transform: translateY(-3px); }
+}
+@keyframes grow { from { transform: scaleY(0); } }
+@media (max-width: 840px), (min-width: 1024px) and (max-width: 1120px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards > div { flex-direction: row; align-items: center; gap: .5rem; }
+  .cards dt { display: flex; align-items: center; gap: .75rem; }
+  .cards svg { margin: 0; }
+  .chart { display: flex; flex-direction: column; gap: .8rem; background: none; border: none; margin-bottom: 0; }
+  .chart li { display: grid; grid-template-columns: 1fr auto; height: auto; gap: .25rem; }
+  .chart time { position: static; }
+  .chart strong { padding: 0; }
+  .chart span[aria-hidden] { grid-column: 1 / -1; height: .45rem; width: var(--size); border-radius: 1rem; }
+}

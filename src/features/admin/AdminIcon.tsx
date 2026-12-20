@@ -6,7 +6,7 @@ const paths = {
   menu: "M3 6h18M3 12h18M3 18h18",
   close: "M5 5l14 14M19 5 5 19",
   sidebar: "M3 4h18v16H3z M9 4v16",
-  arrow: "M5 12h14m-6-6 6 6-6 6",
+  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2",
   down: "M6 9l6 6 6-6",
   shield: "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M9 12l2 2 4-5",
   moon: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",

@@ -35,11 +35,11 @@ test("Admin routes check membership before rendering the themed workspace", asyn
       if (role === "Admin") {
         assert.match(html, /data-theme="dark"/);
         assert.match(html, /Taylor Blake/);
-        assert.match(html, path ? /Account details/ : /Quick links/);
+        assert.match(html, path ? /Account details/ : /Loading marketplace statistics/);
       } else {
         // A streamed redirect may appear in the response body.
         assert.match(response.headers.get("location") || html, role ? /\/unauthorized/ : /\/login/);
-        assert.doesNotMatch(html, /Taylor Blake|Quick links|Account details/);
+        assert.doesNotMatch(html, /Taylor Blake|Loading marketplace statistics|Account details/);
       }
     }
   }
