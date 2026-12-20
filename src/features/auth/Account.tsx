@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SignOut } from "./SignOut";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { loadSession, sessionKey } from "@/lib/auth/session";
 
 export function Account() {
@@ -29,7 +30,10 @@ export function Account() {
           <button onClick={() => session.refetch()}>Session unavailable · Retry</button>
           <SignOut />
         </div> :
-        user ? <><p className="mb-4">Welcome, {user.name}</p>
+        user ? <>
+          <UserAvatar name={user.name} image={user.image} size={72}
+            className="mx-auto mb-3 size-[72px] bg-[#39171e] text-xl font-semibold text-[#ffb1b4]" />
+          <p className="mb-4">Welcome, {user.name}</p>
           <SignOut /></> :
           <div className="flex justify-center gap-5 items-center">
             <Link href="/login">Sign in</Link>

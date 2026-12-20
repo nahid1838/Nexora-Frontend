@@ -9,7 +9,7 @@ test("Admin routes check membership before rendering the themed workspace", asyn
     response.setHeader("Content-Type", "application/json");
     const role = request.headers.cookie?.match(/fixture=(Admin|Buyer|Seller)/)?.[1];
     if (!role) response.statusCode = 401;
-    const data = { id: "fixture", role, name: "Taylor Blake" };
+    const data = { id: "fixture", role, name: "Taylor Blake", image: "https://lh3.googleusercontent.com/fixture" };
     response.end(JSON.stringify(request.url === "/api/auth/token" ? { token: "fixture-only-token" } : { data }));
   });
   api.listen(0, "127.0.0.1");
@@ -36,6 +36,7 @@ test("Admin routes check membership before rendering the themed workspace", asyn
       if (role === "Admin") {
         assert.match(html, /data-theme="dark"/);
         assert.match(html, /Taylor Blake/);
+        assert.match(html, /src="https:\/\/lh3\.googleusercontent\.com\/fixture"/);
         const expected = {
           "": /Loading marketplace statistics/, "/profile": /Account details/,
           "/users": /User directory/, "/sellers": /id="applications-title"/,
@@ -45,6 +46,7 @@ test("Admin routes check membership before rendering the themed workspace", asyn
       } else {
         // A streamed redirect may appear in the response body.
         assert.match(response.headers.get("location") || html, role ? /\/unauthorized/ : /\/login/);
+        assert.doesNotMatch(html, /lh3\.googleusercontent\.com\/fixture/);
         assert.doesNotMatch(html, /Taylor Blake|Loading marketplace statistics|Account details|User directory|id="applications-title"|id="products-title"|Loading product…/);
       }
     }

@@ -9,7 +9,7 @@ async function AdminBoundary({ children }: { children: ReactNode }) {
   const member = await requireMember("/dashboard/admin", "Admin");
   const saved = (await cookies()).get("nexora-admin-theme")?.value;
   const theme = saved === "dark" || saved === "light" ? saved : "system";
-  return <AdminShell name={member.name} initialTheme={theme}>{children}</AdminShell>;
+  return <AdminShell name={member.name} image={member.image} initialTheme={theme}>{children}</AdminShell>;
 }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

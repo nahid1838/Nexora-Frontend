@@ -1,7 +1,7 @@
 import { browserApi } from "@/lib/api/browser";
 import { ApiError } from "@/lib/api/client";
 
-export type Member = { id: string; name: string; role: "Buyer" | "Seller" | "Admin" };
+export type Member = { id: string; name: string; role: "Buyer" | "Seller" | "Admin"; image?: string | null };
 export const sessionKey = ["auth", "session"] as const;
 
 export async function loadSession() {

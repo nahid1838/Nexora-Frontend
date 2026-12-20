@@ -100,8 +100,8 @@
   border-radius: 1rem;
   box-shadow: 0 14px 36px #0004;
 }
-.identity { padding: .55rem .75rem .9rem; border-bottom: 1px solid #ffffff24; overflow-wrap: anywhere; }
-.identity span { display: block; margin-top: .15rem; font-size: .8rem; color: #c0c0c7; }
+.identity { display: flex; align-items: center; gap: .7rem; padding: .55rem .75rem .9rem; border-bottom: 1px solid #ffffff24; overflow-wrap: anywhere; }
+.identity div span { display: block; margin-top: .15rem; font-size: .8rem; color: #c0c0c7; }
 .member a, .member button {
   display: flex;
   align-items: center;

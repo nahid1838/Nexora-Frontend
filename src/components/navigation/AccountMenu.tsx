@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { SignOut } from "@/features/auth/SignOut";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { Member } from "@/lib/auth/session";
 import styles from "./navbar.module.css";
 
@@ -8,8 +9,8 @@ export function MemberLinks({ user }: { user: Member }) {
   return (
     <div className={styles.member}>
       <div className={styles.identity}>
-        <strong>{user.name}</strong>
-        <span>{user.role}</span>
+        <UserAvatar name={user.name} image={user.image} className={styles.avatar} size={40} singleLetter />
+        <div><strong>{user.name}</strong><span>{user.role}</span></div>
       </div>
       <Link href="/profile" prefetch={false}>My profile</Link>
       <Link href={`/dashboard/${user.role.toLowerCase()}`} prefetch={false}>Dashboard</Link>
@@ -48,7 +49,7 @@ export function AccountMenu({ user }: { user: Member }) {
         }
       }}>
         <summary aria-label={`Account for ${user.name}`}>
-          <span className={styles.avatar}>{Array.from(user.name)[0]?.toUpperCase()}</span>
+          <UserAvatar name={user.name} image={user.image} className={styles.avatar} size={40} singleLetter />
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
             <path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

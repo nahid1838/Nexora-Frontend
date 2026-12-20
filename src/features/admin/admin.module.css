@@ -82,6 +82,16 @@ body:has(.drawer[open]) { overflow: hidden; }
 .avatar { display: grid; place-items: center; width: 44px; height: 44px; background: var(--active); color: white; border-radius: 50%; font-weight: 650; }
 .account span:nth-child(2) { font-weight: 650; font-size: .9rem; max-width: 13vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account small { display: block; color: var(--muted); font-weight: 450; }
+.menuIdentity {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .6rem;
+  max-width: min(16rem, 75vw);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.profilePhoto { width: 72px; height: 72px; background: var(--active); color: white; font-size: 1.3rem; font-weight: 650; margin-bottom: 1rem; }
 .dropdown {
   position: fixed;
   inset: calc(var(--gap) + 4.5rem) var(--gap) auto auto;
