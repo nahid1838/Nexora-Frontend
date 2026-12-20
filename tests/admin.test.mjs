@@ -26,7 +26,7 @@ test("Admin routes check membership before rendering the themed workspace", asyn
   t.after(() => site.close());
   const base = "http://127.0.0.1:" + site.address().port + "/dashboard/admin";
 
-  for (const path of ["", "/profile"]) {
+  for (const path of ["", "/profile", "/users"]) {
     for (const role of ["", "Buyer", "Seller", "Admin"]) {
       const cookie = role ? "fixture=" + role + "; nexora-admin-theme=dark" : "";
       const response = await fetch(base + path, { headers: { cookie }, redirect: "manual" });
@@ -35,11 +35,12 @@ test("Admin routes check membership before rendering the themed workspace", asyn
       if (role === "Admin") {
         assert.match(html, /data-theme="dark"/);
         assert.match(html, /Taylor Blake/);
-        assert.match(html, path ? /Account details/ : /Loading marketplace statistics/);
+        const expected = { "": /Loading marketplace statistics/, "/profile": /Account details/, "/users": /User directory/ };
+        assert.match(html, expected[path]);
       } else {
         // A streamed redirect may appear in the response body.
         assert.match(response.headers.get("location") || html, role ? /\/unauthorized/ : /\/login/);
-        assert.doesNotMatch(html, /Taylor Blake|Loading marketplace statistics|Account details/);
+        assert.doesNotMatch(html, /Taylor Blake|Loading marketplace statistics|Account details|User directory/);
       }
     }
   }

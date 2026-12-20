@@ -1,0 +1,256 @@
+.directory, .dialog {
+  --soft: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --red: light-dark(#b3223b, #ff9bab);
+  background: var(--panel);
+  color: var(--ink);
+  padding: clamp(1rem, 2.3vw, 2rem);
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 34px #21226608;
+  font-size: .9rem;
+}
+.directory { container-type: inline-size; }
+.heading, .identity, .search, .actions, .pagination, .table button {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.heading { flex-wrap: wrap; margin-bottom: 1.35rem; }
+.heading h2 { font-size: 1.3rem; letter-spacing: -.04em; font-weight: 720; }
+.heading > span, .role {
+  padding: .35rem .75rem;
+  border-radius: 2rem;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: .79rem;
+  font-weight: 650;
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto auto auto;
+  gap: .75rem;
+  margin-bottom: 1.4rem;
+}
+.directory :is(button, select), .search {
+  min-height: 44px;
+  padding: .6rem .9rem;
+  font-weight: 600;
+  border-radius: .85rem;
+  min-width: 0;
+}
+.directory button { color: var(--accent); }
+.directory button:disabled { cursor: default; opacity: .5; }
+.directory button:enabled:hover { background: var(--soft); }
+.directory select, .search {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 500;
+  color: var(--ink);
+}
+.directory select {
+  cursor: pointer;
+  background-color: color-mix(in srgb, var(--canvas) 55%, var(--panel));
+}
+.toolbar select:has(option:checked:not([value=""])) {
+  color: var(--accent);
+  background-color: var(--soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--panel));
+}
+.directory select:hover { border-color: var(--accent); }
+.directory select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Keep the device picker where custom select menus aren't supported. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .directory select, .directory select::picker(select) {
+    appearance: base-select;
+  }
+  .directory select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding-right: 1rem;
+  }
+  .directory select::picker-icon {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    flex: none;
+    margin: 0 .15rem .2rem 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    color: var(--accent);
+    transform: rotate(45deg);
+  }
+  .directory select:open::picker-icon { transform: translateY(.2rem) rotate(225deg); }
+  .directory select:open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .directory select::picker(select) {
+    min-width: 9.5rem;
+    padding: .35rem;
+    margin-block: .4rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    color: var(--ink);
+    background: var(--panel);
+    box-shadow: 0 14px 38px #10133824, 0 3px 8px #1013380c;
+  }
+  .directory option {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .6rem .7rem;
+    border-radius: .7rem;
+    cursor: pointer;
+    font-size: .88rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .directory option::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .directory option[value="Admin"]::before { background: var(--accent); }
+  .directory option[value="Seller"]::before { background: #ac6be5; }
+  .directory option[value="Buyer"]::before { background: #3998da; }
+  .directory option[value="Active"]::before { background: #159d81; }
+  .directory option[value="Blocked"]::before { background: var(--red); }
+  .directory option:enabled:hover { background: var(--canvas); }
+  .directory option:checked { background: var(--soft); color: var(--accent); font-weight: 650; }
+  .directory option::checkmark { order: 1; margin-left: auto; color: var(--accent); }
+  .directory option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .directory option:disabled { color: var(--muted); opacity: .6; cursor: not-allowed; }
+  @media (prefers-reduced-motion: no-preference) {
+    .directory select::picker-icon { transition: transform .2s ease; }
+    .directory select:open::picker(select) { animation: enter .16s ease-out; }
+  }
+}
+.search {
+  gap: .6rem;
+  padding: 0 0 0 .9rem;
+  background: color-mix(in srgb, var(--canvas) 55%, var(--panel));
+  cursor: text;
+}
+.search label { color: var(--muted); cursor: text; }
+.search input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  appearance: none;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--accent);
+}
+.search input::-webkit-search-cancel-button { appearance: none; }
+.search input::placeholder { color: var(--muted); }
+.search:focus-within {
+  background: var(--panel);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.search:focus-within label { color: var(--accent); }
+/* The entire search control carries the focus ring. */
+.search input:focus { outline: none; box-shadow: none; }
+.search button { display: grid; place-items: center; width: 44px; padding: 0; color: var(--muted); }
+.search button svg { width: 18px; }
+.table[aria-busy="true"] tbody { opacity: .68; }
+.table { width: 100%; text-align: left; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.table th { background: var(--canvas); color: var(--muted); padding: .8rem; font-size: .79rem; font-weight: 600; }
+.table th:first-child { width: 38%; border-radius: .85rem 0 0 .85rem; }
+.table th:last-child { border-radius: 0 .85rem .85rem 0; }
+.table td { padding: .95rem .8rem; border-bottom: 1px solid var(--line); }
+.table td:nth-child(4) { color: var(--muted); font-size: .84rem; }
+.table :is(td, th):last-child { width: 6.3rem; text-align: right; }
+.table tr:focus-within, .table tbody tr:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
+.table button { margin-left: auto; gap: .2rem; padding-inline: .5rem; }
+.table button svg { width: 16px; }
+.identity { overflow-wrap: anywhere; }
+.identity strong, .identity div > span { display: block; }
+.identity strong { font-weight: 650; }
+.identity div > span, .hint { font-size: .81rem; color: var(--muted); }
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.65rem;
+  height: 2.65rem;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 50%;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.directory [data-role="Seller"] { background: light-dark(#f6edff, #3e285b); color: light-dark(#7429ae, #deb4ff); }
+.directory [data-role="Buyer"] { background: light-dark(#e6f4ff, #1c3b58); color: light-dark(#165b91, #a7dbff); }
+.status { display: inline-flex; gap: .4rem; align-items: center; font-weight: 600; font-size: .82rem; color: light-dark(#08705f, #66e1c4); }
+.status::before { content: ""; width: .48rem; height: .48rem; border-radius: 50%; background: currentColor; }
+.status[data-status="Blocked"], .directory [role="alert"] { color: var(--red); }
+.mobileLabel { display: none; }
+.pagination { justify-content: space-between; margin-top: 1rem; font-size: .83rem; flex-wrap: wrap; color: var(--muted); }
+.message { padding: 3rem 0; text-align: center; }
+.notice, .warning { padding: 1rem; background: var(--soft); border-radius: 1rem; margin-block: 1rem; overflow-wrap: anywhere; }
+
+body:has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  width: min(28rem, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 70px #08092240;
+}
+.dialog::backdrop { background: #090b2699; backdrop-filter: blur(4px); }
+.dialog .heading { justify-content: space-between; }
+.dialog .identity { padding: 1rem; border-radius: 1rem; background: var(--canvas); }
+.facts { margin: 1.25rem 0; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.facts div { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+.facts dt { color: var(--muted); }
+.facts dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.dialog label { font-weight: 650; }
+.actions { margin-block: .65rem; flex-wrap: wrap; }
+.actions > * { flex: 1 0 auto; }
+.dialog .primary, .dialog .primary:enabled:hover { background: var(--active); color: white; }
+.dialog .danger, .dialog .danger:enabled:hover { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+.dialog > button { margin-top: 1.3rem; width: 100%; }
+.dialog :is(.primary,.danger):enabled:hover { box-shadow: inset 0 0 0 2px currentColor; }
+@container (max-width: 760px) {
+  .search input { font-size: 1rem; }
+  .toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: .5rem; }
+  .search { grid-column: 1 / -1; }
+  .toolbar :is(select, button), .pagination button { padding-inline: .45rem; font-size: .8rem; }
+  .toolbar select { gap: .25rem; }
+  .table, .table tbody { display: block; }
+  .table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .table tr { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+  .table td { border: 0; padding: 0; }
+  .table td:first-child { width: 100%; }
+  .table td:last-child { margin-left: auto; width: auto; }
+  .mobileLabel { display: inline; }
+}
+@container (max-width: 420px) {
+  .toolbar { grid-template-columns: 1fr 1fr; }
+  .toolbar > button { grid-column: 1 / -1; }
+  .table td:nth-child(4) { flex-basis: 100%; }
+  .table td:last-child { margin-left: 0; width: 100%; }
+  .table button { background: var(--soft); justify-content: center; width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .search { transition: border-color .18s, box-shadow .18s, background-color .18s; }
+  .directory select { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+  .search button { animation: enter .15s ease-out; }
+  .table tbody { transition: opacity .16s; }
+  .dialog[open], .directory { animation: enter .22s ease-out; }
+  .directory button, .table tr { transition: background-color .18s; }
+  .table button svg { transition: transform .18s; }
+  .table button:hover svg { transform: translateX(2px); }
+}
+@media (forced-colors: active) {
+  .search:focus-within { outline: 2px solid Highlight; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }

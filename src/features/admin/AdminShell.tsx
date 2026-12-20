@@ -12,6 +12,7 @@ const dashboard = "/dashboard/admin";
 const sections = [
   { title: "Workspace", links: [
     { href: dashboard, label: "Overview", icon: "overview" },
+    { href: dashboard + "/users", label: "Users", icon: "users" },
     { href: dashboard + "/profile", label: "My profile", icon: "user" },
   ] },
   { title: "Marketplace", links: [

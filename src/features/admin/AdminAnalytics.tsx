@@ -44,11 +44,14 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
   }
 
   const data = query.data;
+  // Only verified payment records can supply the two financial totals.
   const cards = [
-    { label: "Total users", value: data.totalUsers, icon: "user" },
-    { label: "Total products", value: data.totalProducts, icon: "catalog" },
-    { label: "Pending products", value: data.pendingProducts, icon: "clock" },
-    { label: "Pending seller applications", value: data.pendingApplications, icon: "shield" },
+    { label: "Total Earnings", value: null, icon: "wallet", detail: "10% platform commission" },
+    { label: "Total Sales", value: null, icon: "receipt", detail: "Gross value of verified sales" },
+    { label: "Total Users", value: data.totalUsers, icon: "user", detail: "All registered accounts" },
+    { label: "Total Products", value: data.totalProducts, icon: "catalog", detail: "Includes archived products" },
+    { label: "Pending Products", value: data.pendingProducts, icon: "clock", detail: "Awaiting product review" },
+    { label: "Pending Sellers", value: data.pendingApplications, icon: "shield", detail: "Applications awaiting review" },
   ] as const;
 
   return (
@@ -57,15 +60,20 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
         {cards.map(card => (
           <div key={card.label}>
             <dt><AdminIcon name={card.icon} />{card.label}</dt>
-            <dd>{card.value.toLocaleString("en-US")}</dd>
+            <dd>
+              {card.value === null
+                ? <span className={styles.unavailable}>Not available yet</span>
+                : card.value.toLocaleString("en-US")}
+            </dd>
+            <dd className={styles.detail}>{card.detail}</dd>
           </div>
         ))}
       </dl>
-      <AdminPanel title="Products by category">
-        <CategoryChart categories={data.categories} total={data.totalProducts} />
-      </AdminPanel>
       <AdminPanel title="New registrations">
         <RegistrationChart registrations={data.registrations} />
+      </AdminPanel>
+      <AdminPanel title="Products by category">
+        <CategoryChart categories={data.categories} total={data.totalProducts} />
       </AdminPanel>
       <AdminPanel title="Users by role">
         <dl className={styles.roles}>
