@@ -4,6 +4,8 @@ import ui from "@/components/ui/public.module.css";
 import { getCatalogPage } from "./getCatalogPage";
 import { catalogQuery } from "./filterValues";
 import { ProductGrid } from "./ProductCard";
+import { ProductPagination, pageUrl } from "./ProductPagination";
+import { RetryProducts } from "./RetryProducts";
 import styles from "./ProductCard.module.css";
 
 type Props = { filters: Record<string, string>; page: number; explore: boolean };
@@ -17,21 +19,25 @@ export async function FeaturedProducts({ filters, page, explore }: Props) {
     return (
       <div className={styles.notice}>
         <EmptyState title="Products are unavailable" message="We couldn’t load the marketplace. Please try again."
-          action={<form action={explore ? "/explore#discover" : "/#discover"} method="get">
-            {Object.entries(filters).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-            <input type="hidden" name="page" value={page} />
-            <button className={ui.primaryAction}>Try again</button>
-          </form>} />
+          action={<RetryProducts />} />
       </div>
     );
   }
 
   const { products, totalPages } = result;
   if (!products.length) {
-    if (Object.keys(filters).length || page > 1) {
+    if (totalPages > 0 && page > totalPages) {
       return (
         <div className={styles.notice}>
-          <EmptyState title="No matching products" message="Try another search or choose a different category."
+          <EmptyState title="Page out of range" message={`These results end on page ${totalPages}.`}
+            action={<Link href={pageUrl(filters, totalPages)} className={ui.primaryAction}>View last page</Link>} />
+        </div>
+      );
+    }
+    if (filters.sort === "best" || Object.keys(filters).some(key => key !== "sort")) {
+      return (
+        <div className={styles.notice}>
+          <EmptyState title="No matching products" message="Try a shorter search or remove a filter."
             action={<Link href="/explore#discover" className={ui.primaryAction}>Clear filters</Link>} />
         </div>
       );
@@ -43,8 +49,6 @@ export async function FeaturedProducts({ filters, page, explore }: Props) {
       </div>
     );
   }
-  const pageUrl = (number: number) =>
-    "/explore?" + new URLSearchParams({ ...filters, page: String(number) }) + "#discover";
   return (
     <>
       {filters.sellerId && (
@@ -56,11 +60,7 @@ export async function FeaturedProducts({ filters, page, explore }: Props) {
       {explore && <p className={styles.count}>{result.total} {result.total === 1 ? "product" : "products"} · {result.pageSize} per page</p>}
       <ProductGrid products={products} />
       {explore ? (
-        <nav aria-label="Product pages" className={styles.pages}>
-          {page > 1 && <Link href={pageUrl(page - 1)}>Previous</Link>}
-          <span>Page {page} of {totalPages}</span>
-          {page < totalPages && <Link href={pageUrl(page + 1)}>More products →</Link>}
-        </nav>
+        <ProductPagination filters={filters} page={page} totalPages={totalPages} />
       ) : (
         <div className={styles.pages}><Link href="/explore">View all products →</Link></div>
       )}

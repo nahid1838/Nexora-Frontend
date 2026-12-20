@@ -63,7 +63,14 @@ test("the homepage renders approved catalog results, empty data and errors separ
     }
     paths.push(request.url);
     response.writeHead(mode === "error" ? 503 : 200, { "Content-Type": "application/json" });
-    response.end(JSON.stringify({ data: mode === "products" ? products : [], meta: { totalPages: 2, total: 12, pageSize: 6 } }));
+    const params = new URL(request.url, "http://localhost").searchParams;
+    const page = Number(params.get("page"));
+    const total = mode === "empty" ? 0 : params.get("q") === "large" ? 600 : 12;
+    const totalPages = Math.ceil(total / 6);
+    response.end(JSON.stringify({
+      data: mode === "products" && page <= totalPages ? products : [],
+      meta: { page, totalPages, total, pageSize: 6 },
+    }));
   });
   api.listen(0, "127.0.0.1");
   await once(api, "listening");
@@ -157,6 +164,18 @@ test("the homepage renders approved catalog results, empty data and errors separ
     await home("explore?q=studio&category=icons&page=2");
     assert.ok(paths.includes("/api/products?page=2&pageSize=6&q=studio&category=icons"));
   });
+  await t.test("Explore bounds page links and recovers stale URLs with the same filters", async () => {
+    const middle = await home("explore?q=large&page=50");
+    assert.match(middle, /aria-current="page">50</);
+    assert.deepEqual([...middle.matchAll(/aria-label="Page (\d+)"/g)].map(match => match[1]), ["1", "49", "51", "100"]);
+    const last = await home("explore?q=studio&page=2");
+    assert.match(last, /rel="prev"/);
+    assert.doesNotMatch(last, /rel="next"/);
+    const stale = await home("explore?q=studio&sort=priceDesc&minPrice=10&page=99");
+    assert.match(stale, /Page out of range/);
+    assert.match(stale, /q=studio&amp;sort=priceDesc&amp;minPrice=10&amp;page=2#discover/);
+    assert.doesNotMatch(stale, /No matching products/);
+  });
   await t.test("product pages show public information and handle missing listings", async () => {
     const detail = (await home("products/" + products[0].id)).replaceAll("<!-- -->", "");
     for (const value of ["Test collection 0 | Nexora", "A small icon set", "Includes editable vector files.",
@@ -200,6 +219,9 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.match(empty, /after the first verified sales/);
   assert.match(empty, /once their first products are approved/);
   mode = "error";
+  const retry = await home("explore?q=studio&sort=recent&page=2");
+  assert.match(retry, /Try again/);
+  assert.ok(paths.includes("/api/products?page=2&pageSize=6&q=studio&sort=recent"));
   assert.match(await home(storePath), /Store unavailable/);
   assert.match(await home("products/" + products[0].id), /Product details are unavailable/);
   const failure = await home();

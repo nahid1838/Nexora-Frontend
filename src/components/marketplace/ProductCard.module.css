@@ -1,5 +1,24 @@
 .filterError { color: #a5101b; background: #fff0f1; padding: 1rem; border-radius: .75rem; }
 .notice > section { background: #fafafb; border-radius: 1.25rem; min-height: 25rem; align-content: center; }
+.pagination { display: grid; justify-items: center; gap: .65rem; margin-top: 1.5rem; color: #585861; font-size: .9rem; }
+.controls, .numbers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .375rem; }
+.controls a, .numbers [aria-current] {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: .625rem;
+  border: 1px solid #dedee4;
+  border-radius: .75rem;
+  font-weight: 650;
+  color: #242429;
+}
+.controls a:hover, .controls a:focus-visible { border-color: #ac101c; color: #ac101c; }
+.numbers [aria-current] { background: #b71323; border-color: #b71323; color: white; }
+@media (max-width: 600px) {
+  .numbers { order: -1; width: 100%; }
+}
+
 .pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; margin-top: 1rem; }
 .pages a { color: #ac101c; font-weight: 650; padding-block: .8rem; }
 .container { container-type: inline-size; }
