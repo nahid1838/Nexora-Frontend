@@ -1,0 +1,137 @@
+.queue, .dialog {
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --rose: light-dark(#aa2141, #ffacc1);
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border-radius: 1.5rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: .9rem;
+  box-shadow: 0 8px 32px #21226608;
+}
+.queue { container-type: inline-size; }
+.heading, .filters, .queue button, .actions, .store, .pages, .badge {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.heading, .pages, .store { justify-content: space-between; }
+.heading { margin-bottom: 1.3rem; }
+.heading h2 { font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 720; letter-spacing: -.04em; }
+.queue button {
+  justify-content: center;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border-radius: .85rem;
+  color: var(--accent);
+  font-weight: 620;
+}
+.queue button:disabled { cursor: default; opacity: .55; }
+.queue button:enabled:hover { background: var(--tint); }
+.heading button { width: 44px; padding: 0; background: var(--canvas); }
+.filters {
+  display: grid;
+  width: fit-content;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--canvas);
+  gap: .25rem;
+  padding: .3rem;
+  border-radius: 1.1rem;
+}
+.filters button { color: var(--muted); }
+.filters [aria-pressed="true"], .dialog .primary, .queue .primary:enabled:hover,
+.filters [aria-pressed="true"]:enabled:hover {
+  color: white;
+  background: var(--active);
+  box-shadow: 0 5px 12px #464be52e;
+}
+.summary, .row time, .pages, .empty, .dialog small { color: var(--muted); font-size: .84rem; }
+.summary { margin: 1.4rem 0 .75rem; }
+.row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) 8rem 7rem;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding: 1.2rem .45rem;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 1rem;
+  color: var(--accent);
+  background: var(--tint);
+}
+.queue h3 { font-size: 1rem; font-weight: 670; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.badge {
+  width: fit-content;
+  gap: .45rem;
+  font-size: .8rem;
+  font-weight: 650;
+  padding: .36rem .75rem;
+  border-radius: 2rem;
+  color: light-dark(#914808, #ffce84);
+  background: color-mix(in srgb, currentColor 10%, var(--panel));
+}
+.badge::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.badge[data-status="Approved"] { color: light-dark(#076855, #71e6ca); }
+.badge[data-status="Rejected"], .dialog [role="alert"] { color: var(--rose); }
+.row button { gap: .25rem; padding-inline: .55rem; background: var(--tint); }
+.row button svg { width: 16px; }
+.empty { display: grid; justify-items: center; text-align: center; padding: 4rem 0; gap: .5rem; }
+.empty .tile { width: 62px; height: 62px; margin-bottom: .75rem; box-shadow: 0 0 0 8px var(--canvas); }
+.empty .tile svg { width: 30px; height: 30px; }
+.empty h3 { color: var(--ink); font-size: 1.1rem; }
+.pages { flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pages button { padding-inline: .4rem; }
+.notice { background: var(--tint); padding: 1rem; margin-top: 1rem; border-radius: 1rem; overflow-wrap: anywhere; }
+
+body:has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  margin: auto;
+  width: min(32rem, 94vw);
+  max-height: 90dvh;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 75px #08092244;
+  overflow-wrap: anywhere;
+}
+.dialog::backdrop { background: #090b2699; backdrop-filter: blur(4px); }
+.store { padding: 1rem; border-radius: 1rem; background: var(--canvas); flex-wrap: wrap; }
+.details { display: grid; gap: .95rem; padding: 1.25rem 0; }
+.details dt { color: var(--muted); font-size: .8rem; margin-bottom: .2rem; }
+.details dd { white-space: pre-wrap; }
+.actions { border-top: 1px solid var(--line); padding-top: 1rem; flex-wrap: wrap; }
+.actions button { flex: 1 0 auto; }
+.dialog .reject, .dialog .reject:enabled:hover {
+  color: var(--rose);
+  background: color-mix(in srgb, var(--rose) 10%, var(--panel));
+}
+.dialog .actions :is(.primary,.reject):enabled:hover { box-shadow: inset 0 0 0 2px currentColor; }
+.dialog label { font-weight: 650; }
+.dialog textarea {
+  width: 100%;
+  resize: vertical;
+  margin-top: .5rem;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  font-size: 1rem;
+  background: var(--canvas);
+}
+.dialog small { display: block; text-align: right; }
+.dialog [role="alert"], .dialog form .actions { margin-top: 1rem; }
+@container (max-width: 530px) {
+  .filters { width: 100%; grid-template-columns: 1fr 1fr; }
+  .filters button { padding-inline: .35rem; }
+  .row { grid-template-columns: auto minmax(0, 1fr); gap: .8rem; padding: 1rem 0; }
+  .row .badge { grid-column: 1 / -1; grid-row: 2; }
+  .row button { grid-column: 2; grid-row: 2; justify-self: end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open], .queue ul, .empty, .dialog form { animation: enter .22s ease-out; }
+  .queue button { transition: background-color .18s, color .18s; }
+  .row button svg { transition: transform .18s; }
+  .row button:hover svg { transform: translateX(2px); }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(7px); } }

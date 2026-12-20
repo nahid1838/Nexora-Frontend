@@ -14,6 +14,8 @@ test("login respects role boundaries and resumes Buyer checkout", () => {
   assert.equal(afterLogin("/dashboard/admin", "Buyer"), "/dashboard/buyer");
   assert.equal(afterLogin("/dashboard/admin/users", "Admin"), "/dashboard/admin/users");
   assert.equal(afterLogin("/dashboard/admin/users", "Seller"), "/dashboard/seller");
+  assert.equal(afterLogin("/dashboard/admin/sellers", "Admin"), "/dashboard/admin/sellers");
+  assert.equal(afterLogin("/dashboard/admin/sellers", "Buyer"), "/dashboard/buyer");
   assert.equal(afterLogin("/profile", "Admin"), "/dashboard/admin/profile");
   assert.equal(afterLogin("//example.org", "Seller"), "/dashboard/seller");
 });

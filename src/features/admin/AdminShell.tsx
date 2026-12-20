@@ -13,6 +13,7 @@ const sections = [
   { title: "Workspace", links: [
     { href: dashboard, label: "Overview", icon: "overview" },
     { href: dashboard + "/users", label: "Users", icon: "users" },
+    { href: dashboard + "/sellers", label: "Sellers", icon: "store" },
     { href: dashboard + "/profile", label: "My profile", icon: "user" },
   ] },
   { title: "Marketplace", links: [
