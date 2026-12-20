@@ -7,13 +7,13 @@ import { browserApi } from "@/lib/api/browser";
 import type { ApiResult } from "@/lib/api/client";
 import styles from "./ProductCard.module.css";
 
-export function ProductCover({ src, sizes }: { src: string; sizes?: string }) {
+export function ProductCover({ src, sizes, alt = "" }: { src: string; sizes?: string; alt?: string }) {
   const [failed, setFailed] = useState(false);
   if (failed || !src.startsWith("https://i.ibb.co/")) {
     return <span className={styles.fallback}>Preview unavailable</span>;
   }
 
-  return <Image src={src} alt="" fill sizes={sizes ?? "(max-width: 620px) 100vw, (max-width: 980px) 50vw, (max-width: 1400px) 33vw, 410px"}
+  return <Image src={src} alt={alt} fill sizes={sizes ?? "(max-width: 620px) 100vw, (max-width: 980px) 50vw, (max-width: 1400px) 33vw, 410px"}
     onError={() => setFailed(true)} />;
 }
 
@@ -36,9 +36,12 @@ export function ProductPreview({ id, name }: { id: string; name: string }) {
 
   return (
     <>
-      <button className={styles.action} aria-label={"View Details for " + name} aria-haspopup="dialog"
+      <button className={styles.quick} aria-label={"Quick preview of " + name} title="Quick preview" aria-haspopup="dialog"
         onClick={() => { dialog.current?.showModal(); setOpen(true); }}>
-        View Details <span aria-hidden="true">↗</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
       </button>
       <dialog ref={dialog} className={styles.preview} aria-labelledby={title} onClose={() => setOpen(false)}>
         <h3 id={title}>{name}</h3>

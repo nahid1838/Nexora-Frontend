@@ -50,7 +50,7 @@ test("the production site serves the public market pages", async (t) => {
   assert.match(response.headers.get("content-type"), /text\/html/);
   const html = await response.text();
   assert.match(html, /<h1[^>]*>Digital assets for/);
-  assert.match(html, /href="#discover"[^>]*>Explore Products/);
+  assert.match(html, /href="\/explore"[^>]*>Explore Products/);
   assert.match(html, /marketplace-desk.webp/);
   assert.match(html, /Nexora marketplace/);
   await t.test("the seller banner points to the existing application and explains the seller share", () => {
@@ -76,7 +76,7 @@ test("the production site serves the public market pages", async (t) => {
   assert.match(html, /aria-label="Nexora home"/);
   assert.match(html, /aria-current="page"[^>]*>Home<\/a>/);
   assert.match(html, /aria-label="Open navigation"/);
-  assert.doesNotMatch(html, /href="\/explore"/);
+  assert.match(html, /action="\/explore#discover"/);
   const header = html.match(/<header\b.*?<\/header>/s)[0];
   assert.equal(header.match(/href="\/become-a-seller"/g)?.length, 2);
   assert.doesNotMatch(html, /<h1[^>]*>About Nexora/);
@@ -94,8 +94,8 @@ test("the production site serves the public market pages", async (t) => {
     assert.equal(menus.length, 2);
     for (const menu of menus) {
       const paths = [...menu.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
-      assert.deepEqual(paths, ["/", "/become-a-seller"]);
-      assert.match(menu, /Explore Products .*?>Soon</);
+      assert.deepEqual(paths, ["/", "/explore", "/become-a-seller"]);
+      assert.match(menu, /Explore Products<\/a>/);
     }
   });
 
@@ -125,7 +125,7 @@ test("the production site serves the public market pages", async (t) => {
     assert.match(html, /id="market-top"/);
     const links = [...footer.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(match => match[1]);
     assert.deepEqual(links, [
-      "/", "/", "/about", "/become-a-seller", "/privacy-policy",
+      "/", "/", "/explore", "/about", "/become-a-seller", "/privacy-policy",
       "/terms-and-conditions", "/contact", "#market-top",
     ]);
 
@@ -186,7 +186,7 @@ test("the production site serves the public market pages", async (t) => {
     assert.match(terms, /admin approval to become sellers/);
     assert.match(terms, /verified sale.*?seller will earn 90%.*?Nexora will keep 10%/);
     assert.match(terms, /href="\/privacy-policy"/);
-    assert.doesNotMatch(terms, /href="\/(checkout|explore)"/);
+    assert.doesNotMatch(terms, /href="\/checkout"/);
     checkSectionLinks(terms, ["your-account", "products", "sellers", "purchases", "reviews"]);
   });
 
@@ -206,7 +206,7 @@ test("the production site serves the public market pages", async (t) => {
     assert.match(seller, /each verified sale/);
     assert.match(seller, /Seller share<\/dt><dd>90%<\/dd>/);
     assert.match(seller, /Platform commission<\/dt><dd>10%<\/dd>/);
-    assert.doesNotMatch(seller, /<form\b|href="\/(apply|seller-applications|explore)/);
+    assert.doesNotMatch(seller, /<form\b|href="\/(apply|seller-applications)/);
   });
 
   for (const route of ["/login", "/register"]) {

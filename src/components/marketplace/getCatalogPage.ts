@@ -12,7 +12,7 @@ export const getCatalogPage = cache(async (page = 1, filters: Record<string, str
       params: { page, pageSize: 6, ...filters },
     });
     if (!Array.isArray(data.data)) return null;
-    return { products: data.data, totalPages: data.meta.totalPages };
+    return { products: data.data, ...data.meta };
   } catch {
     return null;
   }

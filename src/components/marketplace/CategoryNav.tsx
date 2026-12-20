@@ -37,7 +37,7 @@ export function CategoryNav({ categories, active, query }: Props) {
   return (
     <nav aria-label="Product categories" className={styles.nav}>
       <h3>Categories</h3>
-      <form action="/#discover" method="get" className={styles.picker}>
+      <form action="/explore#discover" method="get" className={styles.picker}>
         {query && <input type="hidden" name="q" value={query} />}
         <select aria-label="Product category" name="category" key={active} defaultValue={active}>
           <option value="">All products</option>
@@ -46,14 +46,14 @@ export function CategoryNav({ categories, active, query }: Props) {
         <button type="submit">Go</button>
       </form>
       <div className={styles.links}>
-        <Link href="/#discover" aria-current={active === "all" ? "true" : undefined}>
+        <Link href="/explore#discover" aria-current={active === "all" ? "true" : undefined}>
           <Icon name="all" />All products {total !== undefined && <span>{total}</span>}
         </Link>
         {categories?.map(item => {
           const params = new URLSearchParams({ category: item.slug });
           if (query) params.set("q", query);
           return (
-            <Link key={item.id} href={"/?" + params + "#discover"} prefetch={false}
+            <Link key={item.id} href={"/explore?" + params + "#discover"} prefetch={false}
               aria-current={active === item.slug ? "true" : undefined}>
               <Icon name={item.slug} />{item.name}
             </Link>
@@ -63,7 +63,7 @@ export function CategoryNav({ categories, active, query }: Props) {
       </div>
       <div className={styles.links}>
         {shortcuts.map(item => (
-          <Link key={item.id} href={"/?" + item.filter + "#discover"} prefetch={false}
+          <Link key={item.id} href={"/explore?" + item.filter + "#discover"} prefetch={false}
             aria-current={active === item.id ? "true" : undefined}>
             <Icon name={item.id} />{item.name}
           </Link>

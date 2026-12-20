@@ -19,7 +19,7 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
       <section aria-labelledby="trending-title">
         <div className={styles.heading}>
           <h2 id="trending-title">Trending <span>Products</span></h2>
-          <Link href="/?sort=best#discover" aria-label="View all best sellers">View All →</Link>
+          <Link href="/explore?sort=best#discover" aria-label="View all best sellers">View All →</Link>
         </div>
         {trending.length ? (
           <div className={styles.products}>
@@ -40,7 +40,7 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
                 <CreatorPhoto name={creator.name} image={creator.image} />
                 <h3 title={creator.name}>{creator.name}</h3>
                 <p>{creator.productCount} {creator.productCount === 1 ? "product" : "products"}</p>
-                <Link href={"/?sellerId=" + creator.id + "#discover"} prefetch={false}
+                <Link href={"/explore?sellerId=" + creator.id + "#discover"} prefetch={false}
                   aria-label={"Visit Store for " + creator.name}>Visit Store <span aria-hidden="true">↗</span></Link>
               </li>
             ))}

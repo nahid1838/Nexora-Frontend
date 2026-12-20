@@ -21,7 +21,7 @@ export async function RecentlyAdded() {
       <section id="recent" aria-labelledby="recent-title">
         <div className={styles.heading}>
           <h2 id="recent-title">Recently <span>Added</span></h2>
-          <Link href="/?sort=recent#discover" aria-label="View all recently added products">View All →</Link>
+          <Link href="/explore?sort=recent#discover" aria-label="View all recently added products">View All →</Link>
         </div>
         {products.length ? (
           <div className={styles.products}>

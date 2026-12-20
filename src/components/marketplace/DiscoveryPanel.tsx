@@ -19,7 +19,9 @@ async function Categories({ active, query }: { active: string; query: string }) 
   return <CategoryNav categories={await getCategories()} active={active} query={query} />;
 }
 
-export async function DiscoveryPanel({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+type Props = Pick<PageProps<"/">, "searchParams"> & { explore?: boolean };
+
+export async function DiscoveryPanel({ searchParams, explore = false }: Props) {
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const category = typeof params.category === "string" && /^[a-z0-9-]{1,512}$/.test(params.category)
@@ -40,7 +42,7 @@ export async function DiscoveryPanel({ searchParams }: Pick<PageProps<"/">, "sea
     <>
       <div className={styles.toolbar}>
         <h2>Find what you need</h2>
-        <ProductSearch action="/#discover" query={q} category={category} />
+        <ProductSearch action="/explore#discover" query={q} category={category} />
       </div>
       <div className={styles.content}>
         <Suspense fallback={<p className={styles.loading}>Loading categories…</p>}>
@@ -48,7 +50,7 @@ export async function DiscoveryPanel({ searchParams }: Pick<PageProps<"/">, "sea
         </Suspense>
         <div className={styles.results} aria-label="Product results" role="region">
           <Suspense fallback={<p role="status" className={styles.loading}>Loading products…</p>}>
-            <FeaturedProducts filters={filters} page={page} />
+            <FeaturedProducts filters={filters} page={page} explore={explore} />
           </Suspense>
         </div>
       </div>

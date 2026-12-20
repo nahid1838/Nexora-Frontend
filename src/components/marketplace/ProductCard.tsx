@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProductCover, ProductPreview } from "./ProductPreview";
 import styles from "./ProductCard.module.css";
 
@@ -17,7 +18,7 @@ export type ProductSummary = {
 const taka = new Intl.NumberFormat("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 // API prices are integer poisha. Keep calculations in poisha until display.
-function price(poisha: number) {
+export function price(poisha: number) {
   return "৳" + taka.format(poisha / 100);
 }
 
@@ -30,6 +31,7 @@ export function ProductCard({ product, trending = false }: { product: ProductSum
       <div className={styles.cover}>
         <ProductCover src={product.thumbnail} sizes={trending ? "(max-width: 560px) 92vw, (max-width: 1023px) 46vw, 310px" : undefined} />
         {trending ? <span className={styles.sale}>↗ Trending</span> : onSale && <span className={styles.sale}>On sale</span>}
+        <ProductPreview id={product.id} name={product.name} />
       </div>
       <div className={styles.body}>
         <div className={styles.meta}>
@@ -47,7 +49,10 @@ export function ProductCard({ product, trending = false }: { product: ProductSum
             <strong>{price(product.effectivePrice)}</strong>
             {onSale && <del>{price(product.regular)}</del>}
           </p>
-          <ProductPreview id={product.id} name={product.name} />
+          <Link className={styles.action} href={"/products/" + product.id} prefetch={false}
+            aria-label={"View Details for " + product.name}>
+            View Details <span aria-hidden="true">↗</span>
+          </Link>
         </div>
       </div>
     </article>

@@ -12,7 +12,7 @@ export function MarketplaceHero() {
           <p className={styles.description}>
             Discover website templates, UI kits, code, illustrations and e-books from independent creators.
           </p>
-          <a className={ui.primaryAction} href="#discover">
+          <a className={ui.primaryAction} href="/explore">
             Explore Products <span aria-hidden="true">→</span>
           </a>
         </div>

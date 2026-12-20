@@ -67,17 +67,6 @@
 }
 .links a:is([aria-current], :hover)::after,
 .login:is([aria-current], :hover)::after { transform: scaleX(1); }
-.upcoming { gap: .5rem; color: #b9b9c2; }
-.soon {
-  padding: .12rem .38rem;
-  color: #c7c7d0;
-  background: #232327;
-  border: 1px solid #37373c;
-  border-radius: .4rem;
-  font-size: .65rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
 .actions { justify-self: end; gap: 1.4rem; }
 .register[aria-current] { box-shadow: 0 0 0 2px #0b0b0d, 0 0 0 4px #ff626a; }
 .dashboard:hover, .retry:hover { color: #ff8087; }

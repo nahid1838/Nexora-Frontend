@@ -96,6 +96,22 @@
 .action:hover, .action:focus-visible { background: #bc101d; }
 .action:hover span, .action:focus-visible span { color: white; }
 .action:focus-visible { outline: 3px solid #c11721; outline-offset: 3px; }
+.count { margin-bottom: 1rem; font-size: .9rem; color: #55545d; }
+.quick {
+  position: absolute;
+  right: .7rem;
+  top: .7rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #121216dd;
+  color: white;
+  cursor: pointer;
+}
+.quick:hover, .quick:focus-visible { background: #bc101d; }
+.quick:focus-visible { outline: 3px solid white; outline-offset: 1px; }
 .preview {
   width: min(28rem, 90vw);
   max-height: 85dvh;

@@ -1,0 +1,30 @@
+.gallery { min-width: 0; }
+.stage, .thumbnails button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #19191d;
+}
+.stage { aspect-ratio: 16 / 10; border-radius: 1.4rem; }
+.stage img { object-fit: contain; }
+.thumbnails {
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  padding: .85rem .25rem;
+  scrollbar-width: thin;
+}
+.thumbnails button {
+  flex: 0 0 clamp(4rem, 12vw, 6rem);
+  aspect-ratio: 4 / 3;
+  border-radius: .7rem;
+  cursor: pointer;
+}
+.thumbnails img { object-fit: cover; }
+.thumbnails button[aria-pressed="true"] { outline: 2px solid #c51620; outline-offset: 2px; }
+.thumbnails button:focus-visible { outline: 3px solid #101012; outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage img { animation: reveal .25s ease-out; }
+}
+@keyframes reveal { from { opacity: .5; transform: scale(.985); } }

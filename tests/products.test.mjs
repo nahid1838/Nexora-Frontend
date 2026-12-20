@@ -35,9 +35,20 @@ test("the homepage renders approved catalog results, empty data and errors separ
       response.end(JSON.stringify({ data: [{ id: "1", name: "Icons", slug: "icons", productCount: 6 }] }));
       return;
     }
+    if (request.url.startsWith("/api/products/")) {
+      const found = request.url.endsWith(products[0].id);
+      response.writeHead(mode === "error" ? 503 : found ? 200 : 404, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ data: {
+        ...products[0], sellerId: products[1].id, shortDescription: "A small icon set",
+        description: "Includes editable vector files.", tags: ["outline"], software: ["Figma"],
+        previews: ["https://i.ibb.co/test/preview.webp"], updatedAt: "2026-10-10T10:00:00Z",
+        file: { type: "zip", bytes: 1048576, key: "never-expose-this" },
+      } }));
+      return;
+    }
     paths.push(request.url);
     response.writeHead(mode === "error" ? 503 : 200, { "Content-Type": "application/json" });
-    response.end(JSON.stringify({ data: mode === "products" ? products : [], meta: { totalPages: 1 } }));
+    response.end(JSON.stringify({ data: mode === "products" ? products : [], meta: { totalPages: 2, total: 12, pageSize: 6 } }));
   });
   api.listen(0, "127.0.0.1");
   await once(api, "listening");
@@ -65,7 +76,7 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.deepEqual(paths, [defaultPath]);
   const recent = html.match(/<section id="recent"[^]*?<\/section>/)?.[0];
   assert.ok(recent);
-  assert.match(recent, /href="\/\?sort=recent#discover"/);
+  assert.match(recent, /href="\/explore\?sort=recent#discover"/);
   assert.deepEqual(recent.match(/View Details for Test collection \d/g),
     products.slice(0, 4).map(product => "View Details for " + product.name));
   assert.equal(html.match(/<article /g)?.length, 14);
@@ -80,13 +91,36 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.match(html.replaceAll("<!-- -->", ""), /Featured <span>Creators/);
   assert.equal(html.match(/↗ Trending<\/span>/g)?.length, 4);
   assert.equal(html.match(/aria-label="Visit Store for /g)?.length, 5);
-  assert.match(html, /href="\/\?sort=best#discover"/);
+  assert.match(html, /href="\/explore\?sort=best#discover"/);
   assert.match(html, /href="\/\?creatorPage=1#creators"/);
   assert.match(html, /Example Studio/);
   assert.match(html, /aria-labelledby="trending-title"[^]*?View Details for Test collection 0/);
   assert.match(await home("?creatorPage=1"), /Show featured/);
   await home("?sellerId=" + products[0].id);
   assert.ok(paths.includes(defaultPath + "&sellerId=" + products[0].id));
+  await t.test("Explore keeps filters across pages and links to full details", async () => {
+    const explore = (await home("explore?q=studio&category=icons")).replaceAll("<!-- -->", "");
+    assert.match(explore, /<h1>Explore Products<\/h1>/);
+    assert.match(explore, /12 products · 6 per page/);
+    assert.match(explore, /Page 1 of 2/);
+    assert.match(explore, /\/explore\?q=studio&amp;category=icons&amp;page=2#discover/);
+    assert.ok(explore.includes('href="/products/' + products[0].id + '"'));
+    assert.match(explore, /Quick preview of Test collection 0/);
+    await home("explore?q=studio&category=icons&page=2");
+    assert.ok(paths.includes("/api/products?page=2&pageSize=6&q=studio&category=icons"));
+  });
+  await t.test("product pages show public information and handle missing listings", async () => {
+    const detail = (await home("products/" + products[0].id)).replaceAll("<!-- -->", "");
+    for (const value of ["Test collection 0 | Nexora", "A small icon set", "Includes editable vector files.",
+      "Figma", "outline", "4.5 out of 5", "1.00 MiB", "10 Oct 2026", "Show preview 2 of 2",
+      "sellerId=" + products[1].id, "Buy Now", "Add to Cart"]) assert.ok(detail.includes(value), value);
+    assert.doesNotMatch(detail, /never-expose-this/);
+    for (const id of ["invalid", products[2].id]) {
+      const missing = await home("products/" + id);
+      assert.match(missing, /Product not found/);
+      assert.doesNotMatch(missing, /Includes editable/);
+    }
+  });
   paths.length = 0;
   mode = "empty";
   const search = await fetch("http://127.0.0.1:" + site.address().port + "/?q=studio&category=icons");
@@ -100,6 +134,7 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.match(empty, /after the first verified sales/);
   assert.match(empty, /once their first products are approved/);
   mode = "error";
+  assert.match(await home("products/" + products[0].id), /Product details are unavailable/);
   const failure = await home();
   assert.match(failure, /Products are unavailable/);
   assert.match(failure, /Customer reviews are unavailable/);

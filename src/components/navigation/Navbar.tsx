@@ -14,9 +14,7 @@ function MarketplaceLinks({ path }: { path: string }) {
   return (
     <nav aria-label="Main navigation" className={styles.links}>
       <Link href="/" aria-current={path === "/" ? "page" : undefined}>Home</Link>
-      <span className={styles.upcoming} title="Coming soon">
-        Explore Products <span className={styles.soon}>Soon</span>
-      </span>
+      <Link href="/explore" aria-current={path === "/explore" ? "page" : undefined}>Explore Products</Link>
       <Link href="/become-a-seller" aria-current={path === "/become-a-seller" ? "page" : undefined}>
         Become a Seller
       </Link>

@@ -26,6 +26,7 @@ export async function Footer() {
           <nav aria-labelledby="footer-links">
             <h2 id="footer-links">Quick links</h2>
             <Link href="/">Home</Link>
+            <Link href="/explore">Explore Products</Link>
             <Link href="/about">About Nexora</Link>
             <Link href="/become-a-seller">Become a Seller</Link>
           </nav>

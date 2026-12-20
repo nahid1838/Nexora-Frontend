@@ -57,6 +57,7 @@
   scroll-margin-top: 6rem;
   --space: clamp(1rem, 2vw, 1.75rem);
 }
+.panel.explore { margin-top: clamp(1.25rem, 3vw, 2.5rem); }
 .panel:focus { outline: none; }
 .panel :focus-visible { outline: 3px solid #b9141a; outline-offset: 3px; }
 .toolbar, .search, .field, .links a {
