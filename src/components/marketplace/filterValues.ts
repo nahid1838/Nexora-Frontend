@@ -1,5 +1,11 @@
 export const filterNames = ["minPrice", "maxPrice", "rating", "fileType"] as const;
 export const ratingOptions = ["5", "4.5", "4", "3", "2", "1"];
+export const sortOptions = [
+  { value: "recent", label: "Newest first" },
+  { value: "best", label: "Best sellers" },
+  { value: "priceAsc", label: "Price: low to high" },
+  { value: "priceDesc", label: "Price: high to low" },
+];
 
 // Explore URLs use taka. Convert the decimal string exactly before calling Express.
 function toPoisha(value: string) {

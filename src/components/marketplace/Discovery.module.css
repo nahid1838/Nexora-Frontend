@@ -122,6 +122,31 @@
   gap: .25rem 1rem;
   margin-bottom: .75rem;
 }
+.keyword h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.025em; }
+.sort {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-left: auto;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #53515b;
+}
+.sort select {
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem .7rem;
+  border: 1px solid #96959f;
+  border-radius: .7rem;
+  background: white;
+  color: #18181b;
+  cursor: pointer;
+  font-size: 1rem;
+}
+@media (max-width: 34rem) {
+  .sort { width: 100%; margin-top: .5rem; }
+  .sort select { flex: 1; }
+}
 .keyword p { overflow-wrap: anywhere; }
 .keyword a { color: #ad101b; font-weight: 650; padding-block: .65rem; font-size: .92rem; }
 .keyword a:hover { text-decoration: underline; text-underline-offset: .2em; }

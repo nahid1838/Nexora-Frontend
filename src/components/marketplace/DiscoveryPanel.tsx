@@ -4,7 +4,8 @@ import { serverApi } from "@/lib/api/server";
 import type { ApiResult } from "@/lib/api/client";
 import { ProductSearch } from "./ProductSearch";
 import { CatalogFilters } from "./CatalogFilters";
-import { filterNames } from "./filterValues";
+import { filterNames, sortOptions } from "./filterValues";
+import { ProductSort } from "./ProductSort";
 import { searchKeyword, searchUrl } from "./searchUrl";
 import { CategoryNav, type Category } from "./CategoryNav";
 import { FeaturedProducts } from "./FeaturedProducts";
@@ -30,7 +31,7 @@ export async function DiscoveryPanel({ searchParams, explore = false }: Props) {
   const q = searchKeyword(params.q);
   const category = typeof params.category === "string" && /^[a-z0-9-]{1,512}$/.test(params.category)
     ? params.category : "";
-  const sort = params.sort === "best" || params.sort === "recent" ? params.sort : "";
+  const sort = sortOptions.find(option => option.value === params.sort)?.value;
   const filters: Record<string, string> = {};
   if (typeof params.sellerId === "string" && /^[a-f0-9]{24}$/i.test(params.sellerId)) {
     filters.sellerId = params.sellerId;
@@ -58,10 +59,15 @@ export async function DiscoveryPanel({ searchParams, explore = false }: Props) {
           <Categories filters={filters} query={q} />
         </Suspense>
         <div className={styles.results} aria-label="Product results" role="region">
-          {q && (
+          {(explore || q) && (
             <div className={styles.keyword}>
-              <p>Results for <strong>“{q}”</strong></p>
-              <Link href={searchUrl("", filters)}>Clear search</Link>
+              {q ? (
+                <>
+                  <p>Results for <strong>“{q}”</strong></p>
+                  <Link href={searchUrl("", filters)}>Clear search</Link>
+                </>
+              ) : <h3>Products</h3>}
+              {explore && <ProductSort query={q} filters={filters} />}
             </div>
           )}
           <Suspense key={q} fallback={<p role="status" className={styles.loading}>Loading products…</p>}>

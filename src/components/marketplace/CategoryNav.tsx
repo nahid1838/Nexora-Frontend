@@ -30,13 +30,16 @@ type Props = { categories: Category[] | null; filters: Record<string, string>; q
 
 export function CategoryNav({ categories, filters, query }: Props) {
   const { category, ...withoutCategory } = filters;
-  const { sort, onSale, ...withoutShortcut } = filters;
-  const active = onSale ? "sale" : sort;
+  const { sort, ...withoutSort } = filters;
+  const { onSale, ...withoutSale } = filters;
   const total = categories?.reduce((sum, item) => sum + item.productCount, 0);
   const shortcuts = [
-    { id: "recent", name: "New arrivals", href: searchUrl(query, { ...withoutShortcut, sort: "recent" }) },
-    { id: "best", name: "Best sellers", href: searchUrl(query, { ...withoutShortcut, sort: "best" }) },
-    { id: "sale", name: "On sale", href: searchUrl(query, { ...withoutShortcut, onSale: "true" }) },
+    { id: "recent", name: "New arrivals", active: sort === "recent",
+      href: searchUrl(query, sort === "recent" ? withoutSort : { ...filters, sort: "recent" }) },
+    { id: "best", name: "Best sellers", active: sort === "best",
+      href: searchUrl(query, sort === "best" ? withoutSort : { ...filters, sort: "best" }) },
+    { id: "sale", name: "On sale", active: !!onSale,
+      href: searchUrl(query, onSale ? withoutSale : { ...filters, onSale: "true" }) },
   ];
   return (
     <nav aria-label="Product categories" className={styles.nav}>
@@ -64,8 +67,8 @@ export function CategoryNav({ categories, filters, query }: Props) {
       </div>
       <div className={styles.links}>
         {shortcuts.map(item => (
-          <Link key={item.id} href={active === item.id ? searchUrl(query, withoutShortcut) : item.href} prefetch={false}
-            aria-current={active === item.id ? "true" : undefined}>
+          <Link key={item.id} href={item.href} prefetch={false}
+            aria-current={item.active ? "true" : undefined}>
             <Icon name={item.id} />{item.name}
           </Link>
         ))}

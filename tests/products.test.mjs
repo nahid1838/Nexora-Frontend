@@ -134,6 +134,18 @@ test("the homepage renders approved catalog results, empty data and errors separ
     assert.match(await home("explore?fileType=pdf"), /Choose ZIP/);
     assert.equal(paths.length, calls);
   });
+  await t.test("Explore restores each sort and preserves filters and sort across pages", async () => {
+    for (const sort of ["recent", "best", "priceAsc", "priceDesc"]) {
+      const result = await home("explore?q=studio&category=icons&onSale=true&sort=" + sort + "&minPrice=10");
+      const select = result.match(/<select name="sort"[^]*?<\/select>/)?.[0];
+      assert.ok(select?.includes('value="' + sort + '" selected=""'));
+      assert.ok(paths.includes(defaultPath + "&q=studio&category=icons&onSale=true&sort=" + sort + "&minPrice=1000"));
+      assert.ok(result.includes("onSale=true&amp;sort=" + sort + "&amp;minPrice=10&amp;page=2#discover"));
+    }
+    const fallback = await home("explore?sort=unsupported");
+    assert.match(fallback, /value="recent" selected=""/);
+    assert.equal(paths.at(-1), defaultPath);
+  });
   await t.test("Explore keeps filters across pages and links to full details", async () => {
     const explore = (await home("explore?q=studio&category=icons")).replaceAll("<!-- -->", "");
     assert.match(explore, /<h1>Explore Products<\/h1>/);
