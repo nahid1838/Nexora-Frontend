@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { MarketplaceHero } from "@/components/marketplace/MarketplaceHero";
 import { DiscoveryPanel } from "@/components/marketplace/DiscoveryPanel";
 import { MarketplaceHighlights } from "@/components/marketplace/MarketplaceHighlights";
+import { WhyChooseNexora } from "@/components/marketplace/WhyChooseNexora";
 import styles from "@/components/marketplace/Discovery.module.css";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -16,6 +17,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Suspense fallback={<p role="status" className={styles.loading}>Loading marketplace highlights…</p>}>
         <MarketplaceHighlights searchParams={searchParams} />
       </Suspense>
+      <WhyChooseNexora />
     </main>
   );
 }

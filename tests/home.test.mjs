@@ -53,6 +53,14 @@ test("the production site serves the public market pages", async (t) => {
   assert.match(html, /href="#discover"[^>]*>Explore Products/);
   assert.match(html, /marketplace-desk.webp/);
   assert.match(html, /Nexora marketplace/);
+  await t.test("Why Choose Nexora renders all four benefits without JavaScript", () => {
+    const section = html.match(/<section[^>]*aria-labelledby="benefits-title"[^>]*>(.*?)<\/section>/s)?.[1];
+    assert.ok(section);
+    assert.equal(section.match(/<li\b/g)?.length, 4);
+    for (const title of ["Secure purchases", "Instant access", "Seller tools", "Clear product details"]) {
+      assert.ok(section.includes("<h3>" + title + "</h3>"));
+    }
+  });
   assert.match(html, /Discover\. Create\. Elevate\./);
   assert.match(html, /nexora-mark\.svg/);
   assert.equal(html.match(/<header\b/g)?.length, 1);
