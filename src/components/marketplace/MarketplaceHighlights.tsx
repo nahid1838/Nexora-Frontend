@@ -1,30 +1,11 @@
 import Link from "next/link";
-import { serverApi } from "@/lib/api/server";
-import type { ApiResult } from "@/lib/api/client";
+import type { HighlightsProps } from "./getHighlights";
 import { CreatorPhoto } from "./CreatorPhoto";
-import { ProductCard, type ProductSummary } from "./ProductCard";
+import { ProductCard } from "./ProductCard";
 import styles from "./MarketplaceHighlights.module.css";
 
-type Highlights = {
-  trending: ProductSummary[];
-  creators: { id: string; name: string; image: string | null; productCount: number }[];
-  moreCreators: boolean;
-};
-
-async function getHighlights(creatorPage: number) {
-  try {
-    const params = creatorPage ? { creatorPage } : {};
-    const { data } = await serverApi.get<ApiResult<Highlights>>("/home", { params });
-    return data.data;
-  } catch {
-    return null;
-  }
-}
-
-export async function MarketplaceHighlights({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const { creatorPage } = await searchParams;
-  const page = typeof creatorPage === "string" && /^[1-9]\d{0,6}$/.test(creatorPage) ? Number(creatorPage) : 0;
-  const highlights = await getHighlights(page);
+export async function MarketplaceHighlights({ highlightsPromise }: HighlightsProps) {
+  const highlights = await highlightsPromise;
   if (!highlights) return (
     <div className={styles.error} role="status">
       <p>Trending products and creators are unavailable right now.</p>
@@ -32,7 +13,7 @@ export async function MarketplaceHighlights({ searchParams }: Pick<PageProps<"/"
     </div>
   );
 
-  const { trending, creators, moreCreators } = highlights;
+  const { trending, creators, moreCreators, page } = highlights;
   return (
     <div className={styles.highlights} id="highlights">
       <section aria-labelledby="trending-title">

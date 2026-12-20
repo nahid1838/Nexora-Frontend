@@ -1,0 +1,29 @@
+.grid { grid-auto-rows: auto; }
+.grid:has(details[open]) { align-items: start; }
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 17rem;
+  padding: clamp(1.15rem, 1.8vw, 1.65rem);
+  border: 1px solid #e6dfe1;
+  border-radius: 1.2rem;
+  background: linear-gradient(155deg, #fff3f4, white 48%);
+  box-shadow: 0 5px 18px #1c121807;
+  overflow-wrap: anywhere;
+}
+.rating { color: #ba1520; font-size: 1.25rem; letter-spacing: .1em; }
+.card blockquote { margin: 1rem 0 1.5rem; line-height: 1.6; white-space: pre-line; }
+.card summary { list-style: none; cursor: pointer; }
+.card summary::-webkit-details-marker { display: none; }
+.card summary:focus-visible { outline: 3px solid #ad101b; outline-offset: 3px; }
+.more, .less { color: #ad101b; font-weight: 650; text-decoration: underline; }
+.less, .card details[open] .more, .card details[open] .preview { display: none; }
+.card details[open] .less { display: inline-block; margin-bottom: .5rem; }
+.author { margin-top: auto; border-top: 1px solid #eee6e6; padding-top: 1rem; }
+.author strong { display: block; }
+.author span { color: #a4121b; font-size: .8125rem; font-weight: 600; }
+.author p { margin-top: .4rem; font-size: .9rem; color: #56535b; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .18s ease, border-color .18s ease; }
+  .card:hover { transform: translateY(-3px); border-color: #e3a2a9; }
+}

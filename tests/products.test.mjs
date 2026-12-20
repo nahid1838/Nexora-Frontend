@@ -12,14 +12,21 @@ test("the homepage renders approved catalog results, empty data and errors separ
     ratingCount: index ? 0 : 7, averageRating: index ? null : 4.5,
   }));
   const paths = [];
+  let homeRequests = 0;
   let mode = "products";
   const api = createServer((request, response) => {
     if (request.url.startsWith("/api/home")) {
+      homeRequests++;
       response.writeHead(mode === "error" ? 503 : 200, { "Content-Type": "application/json" });
       const creators = products.slice(0, 5).map(product => ({
         id: product.id, name: "Example Studio " + product.id, image: null, productCount: 3,
       }));
-      const data = mode === "products" ? { creators, trending: products.slice(0, 4) } : { creators: [], trending: [] };
+      const reviews = products.slice(0, 4).map((product, index) => ({
+        id: product.id, reviewer: "Reviewer " + index, product: product.name,
+        rating: index + 2, comment: index ? "Clear instructions" : "Long feedback ".repeat(20),
+      }));
+      const data = mode === "products" ? { creators, trending: products.slice(0, 4), reviews }
+        : { creators: [], trending: [], reviews: [] };
       response.end(JSON.stringify({ data }));
       return;
     }
@@ -45,6 +52,15 @@ test("the homepage renders approved catalog results, empty data and errors separ
   t.after(() => site.close());
   const home = async (query = "") => (await fetch("http://127.0.0.1:" + site.address().port + "/" + query)).text();
   const html = await home();
+  assert.equal(homeRequests, 1);
+  const reviews = html.match(/<section id="reviews"[^]*?<\/section>/)?.[0];
+  assert.ok(reviews);
+  assert.equal(reviews.match(/Verified purchase/g)?.length, 4);
+  assert.match(reviews, /Reviewer 3/);
+  assert.match(reviews, /Test collection 3/);
+  assert.match(reviews, /5 out of 5 stars/);
+  assert.match(reviews, /Clear instructions/);
+  assert.match(reviews, /Read more/);
   const defaultPath = "/api/products?page=1&pageSize=6";
   assert.deepEqual(paths, [defaultPath]);
   const recent = html.match(/<section id="recent"[^]*?<\/section>/)?.[0];
@@ -78,12 +94,15 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.deepEqual(paths.sort(), [defaultPath, defaultPath + "&q=studio&category=icons"]);
   const empty = await home();
   assert.match(empty, /No products yet/);
+  assert.match(empty, /when verified buyers share their feedback/);
+  assert.doesNotMatch(empty, /Verified purchase/);
   assert.match(empty, /New products will appear here once approved/);
   assert.match(empty, /after the first verified sales/);
   assert.match(empty, /once their first products are approved/);
   mode = "error";
   const failure = await home();
   assert.match(failure, /Products are unavailable/);
+  assert.match(failure, /Customer reviews are unavailable/);
   assert.match(failure, /Recently added products are unavailable/);
   assert.match(failure, /Trending products and creators are unavailable/);
 });
