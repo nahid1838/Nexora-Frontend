@@ -21,15 +21,15 @@ function price(poisha: number) {
   return "৳" + taka.format(poisha / 100);
 }
 
-export function ProductCard({ product }: { product: ProductSummary }) {
+export function ProductCard({ product, trending = false }: { product: ProductSummary; trending?: boolean }) {
   const onSale = product.discountPrice !== null && product.effectivePrice < product.regular;
   const rated = product.ratingCount > 0 && product.averageRating !== null;
 
   return (
     <article className={styles.card}>
       <div className={styles.cover}>
-        <ProductCover src={product.thumbnail} />
-        {onSale && <span className={styles.sale}>On sale</span>}
+        <ProductCover src={product.thumbnail} sizes={trending ? "(max-width: 560px) 92vw, (max-width: 1023px) 46vw, 310px" : undefined} />
+        {trending ? <span className={styles.sale}>↗ Trending</span> : onSale && <span className={styles.sale}>On sale</span>}
       </div>
       <div className={styles.body}>
         <div className={styles.meta}>
@@ -40,7 +40,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             </span>
           ) : <span>No ratings yet</span>}
         </div>
-        <h2 title={product.name}>{product.name}</h2>
+        <h3 title={product.name}>{product.name}</h3>
         <p className={styles.seller} title={product.seller}>By {product.seller}</p>
         <div className={styles.bottom}>
           <p className={styles.price}>

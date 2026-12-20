@@ -54,6 +54,12 @@ export async function FeaturedProducts({ filters, page }: Props) {
     "/?" + new URLSearchParams({ ...filters, page: String(number) }) + "#discover";
   return (
     <>
+      {filters.sellerId && (
+        <div className={styles.store}>
+          <h3>{products[0].seller}</h3>
+          <Link href="/#discover">All products</Link>
+        </div>
+      )}
       <ProductGrid products={products} />
       {totalPages > 1 && (
         <nav aria-label="Product pages" className={styles.pages}>

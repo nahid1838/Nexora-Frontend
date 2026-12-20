@@ -27,6 +27,9 @@ export async function DiscoveryPanel({ searchParams }: Pick<PageProps<"/">, "sea
   const sort = params.sort === "best" || params.sort === "recent" ? params.sort : "";
   const active = category || (params.onSale === "true" ? "sale" : sort || "all");
   const filters: Record<string, string> = {};
+  if (typeof params.sellerId === "string" && /^[a-f0-9]{24}$/i.test(params.sellerId)) {
+    filters.sellerId = params.sellerId;
+  }
   if (q) filters.q = q;
   if (category) filters.category = category;
   if (active === "sale") filters.onSale = "true";

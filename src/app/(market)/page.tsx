@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { MarketplaceHero } from "@/components/marketplace/MarketplaceHero";
 import { DiscoveryPanel } from "@/components/marketplace/DiscoveryPanel";
+import { MarketplaceHighlights } from "@/components/marketplace/MarketplaceHighlights";
 import styles from "@/components/marketplace/Discovery.module.css";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -12,6 +13,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <DiscoveryPanel searchParams={searchParams} />
         </Suspense>
       </section>
+      <Suspense fallback={<p role="status" className={styles.loading}>Loading marketplace highlights…</p>}>
+        <MarketplaceHighlights searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }

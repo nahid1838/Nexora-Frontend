@@ -14,6 +14,15 @@ test("the homepage renders approved catalog results, empty data and errors separ
   let path;
   let mode = "products";
   const api = createServer((request, response) => {
+    if (request.url.startsWith("/api/home")) {
+      response.writeHead(mode === "error" ? 503 : 200, { "Content-Type": "application/json" });
+      const creators = products.slice(0, 5).map(product => ({
+        id: product.id, name: "Example Studio " + product.id, image: null, productCount: 3,
+      }));
+      const data = mode === "products" ? { creators, trending: products.slice(0, 4) } : { creators: [], trending: [] };
+      response.end(JSON.stringify({ data }));
+      return;
+    }
     if (request.url === "/api/categories") {
       response.setHeader("Content-Type", "application/json");
       response.end(JSON.stringify({ data: [{ id: "1", name: "Icons", slug: "icons", productCount: 6 }] }));
@@ -34,22 +43,38 @@ test("the homepage renders approved catalog results, empty data and errors separ
   site.listen(0, "127.0.0.1");
   await once(site, "listening");
   t.after(() => site.close());
-  const home = async () => (await fetch("http://127.0.0.1:" + site.address().port)).text();
+  const home = async (query = "") => (await fetch("http://127.0.0.1:" + site.address().port + "/" + query)).text();
   const html = await home();
   assert.equal(path, "/api/products?page=1&pageSize=6");
-  assert.equal(html.match(/<article /g)?.length, 6);
-  assert.equal(html.match(/<del>/g)?.length, 1);
+  assert.equal(html.match(/<article /g)?.length, 10);
+  assert.equal(html.match(/<del>/g)?.length, 2);
   assert.match(html, /৳80.5<\/strong><del>৳120<\/del>/);
   assert.match(html, /No ratings yet/);
   assert.match(html, /4.5 out of 5, 7 ratings/);
   assert.match(html, /View Details for Test collection 0/);
   assert.match(html, /role="search"/);
   assert.match(html, /category=icons#discover/);
+  assert.match(html, /Trending <span>Products/);
+  assert.match(html.replaceAll("<!-- -->", ""), /Featured <span>Creators/);
+  assert.equal(html.match(/↗ Trending<\/span>/g)?.length, 4);
+  assert.equal(html.match(/aria-label="Visit Store for /g)?.length, 5);
+  assert.match(html, /href="\/\?sort=best#discover"/);
+  assert.match(html, /href="\/\?creatorPage=1#creators"/);
+  assert.match(html, /Example Studio/);
+  assert.match(html, /aria-labelledby="trending-title"[^]*?View Details for Test collection 0/);
+  assert.match(await home("?creatorPage=1"), /Show featured/);
+  await home("?sellerId=" + products[0].id);
+  assert.equal(path, "/api/products?page=1&pageSize=6&sellerId=" + products[0].id);
   mode = "empty";
   const search = await fetch("http://127.0.0.1:" + site.address().port + "/?q=studio&category=icons");
   assert.match(await search.text(), /No matching products/);
   assert.equal(path, "/api/products?page=1&pageSize=6&q=studio&category=icons");
-  assert.match(await home(), /No products yet/);
+  const empty = await home();
+  assert.match(empty, /No products yet/);
+  assert.match(empty, /after the first verified sales/);
+  assert.match(empty, /once their first products are approved/);
   mode = "error";
-  assert.match(await home(), /Products are unavailable/);
+  const failure = await home();
+  assert.match(failure, /Products are unavailable/);
+  assert.match(failure, /Trending products and creators are unavailable/);
 });

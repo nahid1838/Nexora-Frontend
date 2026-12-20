@@ -7,13 +7,13 @@ import { browserApi } from "@/lib/api/browser";
 import type { ApiResult } from "@/lib/api/client";
 import styles from "./ProductCard.module.css";
 
-export function ProductCover({ src }: { src: string }) {
+export function ProductCover({ src, sizes }: { src: string; sizes?: string }) {
   const [failed, setFailed] = useState(false);
   if (failed || !src.startsWith("https://i.ibb.co/")) {
     return <span className={styles.fallback}>Preview unavailable</span>;
   }
 
-  return <Image src={src} alt="" fill sizes="(max-width: 620px) 100vw, (max-width: 980px) 50vw, (max-width: 1400px) 33vw, 410px"
+  return <Image src={src} alt="" fill sizes={sizes ?? "(max-width: 620px) 100vw, (max-width: 980px) 50vw, (max-width: 1400px) 33vw, 410px"}
     onError={() => setFailed(true)} />;
 }
 
