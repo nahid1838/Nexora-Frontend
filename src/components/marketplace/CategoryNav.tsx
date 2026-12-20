@@ -26,33 +26,37 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-type Props = { categories: Category[] | null; active: string; query: string };
+type Props = { categories: Category[] | null; filters: Record<string, string>; query: string };
 
-export function CategoryNav({ categories, active, query }: Props) {
+export function CategoryNav({ categories, filters, query }: Props) {
+  const { category, ...withoutCategory } = filters;
+  const { sort, onSale, ...withoutShortcut } = filters;
+  const active = onSale ? "sale" : sort;
   const total = categories?.reduce((sum, item) => sum + item.productCount, 0);
   const shortcuts = [
-    { id: "recent", name: "New arrivals", href: searchUrl(query, { sort: "recent" }) },
-    { id: "best", name: "Best sellers", href: searchUrl(query, { sort: "best" }) },
-    { id: "sale", name: "On sale", href: searchUrl(query, { onSale: "true" }) },
+    { id: "recent", name: "New arrivals", href: searchUrl(query, { ...withoutShortcut, sort: "recent" }) },
+    { id: "best", name: "Best sellers", href: searchUrl(query, { ...withoutShortcut, sort: "best" }) },
+    { id: "sale", name: "On sale", href: searchUrl(query, { ...withoutShortcut, onSale: "true" }) },
   ];
   return (
     <nav aria-label="Product categories" className={styles.nav}>
       <h3>Categories</h3>
       <form action="/explore#discover" method="get" className={styles.picker}>
         {query && <input type="hidden" name="q" value={query} />}
-        <select aria-label="Product category" name="category" key={active} defaultValue={active}>
+        {Object.entries(withoutCategory).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+        <select aria-label="Product category" name="category" key={category ?? ""} defaultValue={category ?? ""}>
           <option value="">All products</option>
           {categories?.map(item => <option key={item.id} value={item.slug}>{item.name}</option>)}
         </select>
         <button type="submit">Go</button>
       </form>
       <div className={styles.links}>
-        <Link href={searchUrl(query)} aria-current={active === "all" ? "true" : undefined}>
+        <Link href={searchUrl(query, withoutCategory)} aria-current={!category ? "true" : undefined}>
           <Icon name="all" />All products {total !== undefined && <span>{total}</span>}
         </Link>
         {categories?.map(item => (
-          <Link key={item.id} href={searchUrl(query, { category: item.slug })} prefetch={false}
-            aria-current={active === item.slug ? "true" : undefined}>
+          <Link key={item.id} href={searchUrl(query, { ...filters, category: item.slug })} prefetch={false}
+            aria-current={category === item.slug ? "true" : undefined}>
             <Icon name={item.slug} />{item.name}
           </Link>
         ))}
@@ -60,7 +64,7 @@ export function CategoryNav({ categories, active, query }: Props) {
       </div>
       <div className={styles.links}>
         {shortcuts.map(item => (
-          <Link key={item.id} href={item.href} prefetch={false}
+          <Link key={item.id} href={active === item.id ? searchUrl(query, withoutShortcut) : item.href} prefetch={false}
             aria-current={active === item.id ? "true" : undefined}>
             <Icon name={item.id} />{item.name}
           </Link>

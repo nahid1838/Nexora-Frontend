@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import ui from "@/components/ui/public.module.css";
 import { getCatalogPage } from "./getCatalogPage";
+import { catalogQuery } from "./filterValues";
 import { ProductGrid } from "./ProductCard";
 import styles from "./ProductCard.module.css";
 
@@ -9,7 +10,9 @@ type Props = { filters: Record<string, string>; page: number; explore: boolean }
 
 export async function FeaturedProducts({ filters, page, explore }: Props) {
   const defaultPage = page === 1 && Object.keys(filters).length === 0;
-  const result = defaultPage ? await getCatalogPage() : await getCatalogPage(page, filters);
+  const query = catalogQuery(filters);
+  if (!query.params) return <p className={styles.filterError} role="alert">{query.error}</p>;
+  const result = defaultPage ? await getCatalogPage() : await getCatalogPage(page, query.params);
   if (!result) {
     return (
       <div className={styles.notice}>

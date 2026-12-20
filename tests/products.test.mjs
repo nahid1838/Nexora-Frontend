@@ -118,10 +118,21 @@ test("the homepage renders approved catalog results, empty data and errors separ
     assert.match(result, /name="q"[^>]*value="A &amp; B"/);
     assert.match(result, /Results for <strong>“A &amp; B”<\/strong>/);
     assert.match(result, /href="\/explore\?category=icons#discover"[^>]*>Clear search/);
-    assert.match(result, /href="\/explore\?sort=best&amp;q=A\+%26\+B#discover"/);
+    assert.match(result, /href="\/explore\?category=icons&amp;sort=best&amp;q=A\+%26\+B#discover"/);
     assert.match(result, /href="\/explore\?category=icons&amp;q=A\+%26\+B#discover"/);
     assert.ok(paths.includes("/api/products?page=2&pageSize=6&q=A+%26+B&category=icons"));
     assert.doesNotMatch(await home("explore?q=+++"), /Clear search/);
+  });
+  await t.test("Explore converts taka to poisha and retains combined filters in links", async () => {
+    const result = await home("explore?q=design&category=icons&minPrice=0.29&maxPrice=85&rating=4.5&fileType=zip");
+    assert.match(result, /aria-label="Filter products"/);
+    assert.match(result, /minPrice=0.29&amp;maxPrice=85&amp;rating=4.5&amp;fileType=zip&amp;page=2/);
+    assert.ok(paths.includes("/api/products?page=1&pageSize=6&q=design&category=icons&minPrice=29&maxPrice=8500&rating=4.5&fileType=zip"));
+    const calls = paths.length;
+    assert.match(await home("explore?minPrice=12&maxPrice=11"), /Minimum price cannot exceed maximum price/);
+    assert.match(await home("explore?minPrice=0.001"), /Enter a valid price/);
+    assert.match(await home("explore?fileType=pdf"), /Choose ZIP/);
+    assert.equal(paths.length, calls);
   });
   await t.test("Explore keeps filters across pages and links to full details", async () => {
     const explore = (await home("explore?q=studio&category=icons")).replaceAll("<!-- -->", "");

@@ -1,0 +1,46 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.1rem var(--space);
+  background: #fafafb;
+  border-bottom: 1px solid #ecebef;
+}
+.filters label {
+  min-width: 0;
+  display: grid;
+  gap: .35rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.filters input, .filters select {
+  width: 100%;
+  min-width: 0;
+  height: 2.875rem;
+  padding-inline: .7rem;
+  background: white;
+  border: 1px solid #96959f;
+  border-radius: .7rem;
+  font-size: 1rem;
+  font-weight: 450;
+}
+.filters button, .filters a {
+  display: grid;
+  place-items: center;
+  min-height: 2.875rem;
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.filters button { color: white; background: #18181b; border-radius: .7rem; padding-inline: 1rem; }
+.filters button:hover { background: #b9141a; }
+.filters a { color: #ac101c; }
+.filters a:hover { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 60rem) {
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .filters button, .filters input, .filters select { padding-inline: .4rem; }
+}
