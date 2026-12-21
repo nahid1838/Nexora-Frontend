@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCover, ProductPreview } from "./ProductPreview";
+import { ProductActions } from "@/features/selections/ProductActions";
 import styles from "./ProductCard.module.css";
 
 export type ProductSummary = {
@@ -57,6 +58,7 @@ export function ProductCard({ product, trending = false }: { product: ProductSum
             View Details <span aria-hidden="true">↗</span>
           </Link>
         </div>
+        <ProductActions id={product.id} name={product.name} />
       </div>
     </article>
   );

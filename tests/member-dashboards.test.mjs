@@ -50,7 +50,7 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
   const missing = await fetch(origin + "/purchase/cart/" + "b".repeat(24), { headers: { cookie: "fixture=Buyer" } });
   assert.match(await missing.text(), /no longer available/);
   for (const path of ["/cart", "/checkout", "/payment/pending?order=" + "a".repeat(24), "/dashboard/buyer", "/dashboard/buyer/profile",
-    "/dashboard/buyer/reviews", "/dashboard/buyer/purchases?page=2", "/dashboard/buyer/purchases/" + "a".repeat(24)]) {
+    "/wishlist", "/dashboard/buyer/reviews", "/dashboard/buyer/purchases?page=2", "/dashboard/buyer/purchases/" + "a".repeat(24)]) {
     for (const role of ["", "Admin", "Seller", "Buyer"]) {
       const headers = role ? { cookie: "fixture=" + role } : {};
       const response = await fetch(origin + path, { headers, redirect: "manual" });
@@ -59,6 +59,8 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
       if (role !== "Buyer") {
         assert.match(response.headers.get("location") || html, role ? /\/unauthorized/ : /\/login/);
         assert.doesNotMatch(html, /Taylor Blake|Buyer navigation/);
+      } else if (path === "/wishlist") {
+        assert.match(html, /Loading wishlist/);
       } else if (path === "/dashboard/buyer/reviews") {
         assert.match(html, /Loading reviews/);
       } else if (path.startsWith("/dashboard/buyer/purchases")) {

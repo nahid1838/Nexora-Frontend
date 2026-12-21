@@ -8,6 +8,7 @@ import { price, type ProductSummary } from "@/components/marketplace/ProductCard
 import { ProductGallery } from "@/components/marketplace/ProductGallery";
 import { AddToCart } from "@/features/cart/AddToCart";
 import { ReviewList } from "@/features/reviews/ReviewList";
+import { ProductActions } from "@/features/selections/ProductActions";
 import styles from "./product.module.css";
 
 type Product = ProductSummary & {
@@ -87,6 +88,7 @@ export default async function ProductDetails({ params }: PageProps<"/products/[i
             <AddToCart id={product.id} />
           </div>
           <p className={styles.note}>Buyer account required · One digital license per product.</p>
+          <ProductActions id={product.id} name={product.name} />
           <dl className={styles.specs}>
             <div><dt>File format</dt><dd>{product.file.type.toUpperCase()}</dd></div>
             <div><dt>File size</dt><dd>{fileSize(product.file.bytes)}</dd></div>

@@ -14,6 +14,7 @@ export function MemberLinks({ user }: { user: Member }) {
       </div>
       <Link href="/profile" prefetch={false}>My profile</Link>
       {user.role === "Buyer" && <Link href="/cart" prefetch={false}>My cart</Link>}
+      {user.role === "Buyer" && <Link href="/wishlist" prefetch={false}>My wishlist</Link>}
       <Link href={`/dashboard/${user.role.toLowerCase()}`} prefetch={false}>Dashboard</Link>
       <SignOut />
     </div>
