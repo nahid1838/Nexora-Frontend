@@ -89,6 +89,11 @@ export function ShoppingCart({ memberId }: { memberId: string }) {
               </dl>
               <p className="text-sm text-zinc-300">One license per product. Your cart is saved to your Buyer account.</p>
               {available < items.length && <p className="mt-3 text-sm text-red-200">Remove unavailable or already owned items.</p>}
+              {available === items.length && !remove.isPending && (
+                <Button className="mt-5 w-full" asChild>
+                  <Link href="/checkout" prefetch={false}>Review checkout</Link>
+                </Button>
+              )}
             </aside>
           </div>
         )}

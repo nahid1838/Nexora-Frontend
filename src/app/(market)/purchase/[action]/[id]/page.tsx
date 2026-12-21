@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, ShoppingBag, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
+import { Checkout } from "@/features/checkout/Checkout";
 import { price, type ProductSummary } from "@/components/marketplace/ProductCard";
 import { ProductCover } from "@/components/marketplace/ProductPreview";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,14 @@ async function Selection({ params }: Props) {
   const path = "/purchase/" + action + "/" + id;
   if (!purchasePath(path)) notFound();
   const member = await requireMember(path, "Buyer");
+  if (action === "buy") return <Checkout memberId={member.id} productId={id} />;
 
+  return <main className="mx-auto max-w-2xl px-4 py-12 text-zinc-950">
+    <CartSelection id={id} path={path} memberId={member.id} />
+  </main>;
+}
+
+async function CartSelection({ id, path, memberId }: { id: string; path: string; memberId: string }) {
   // Reload public availability after login. A GET must never add items or charge a Buyer.
   let product: ProductSummary;
   try {
@@ -36,12 +44,10 @@ async function Selection({ params }: Props) {
     );
   }
 
-  const buying = action === "buy";
-  const Icon = buying ? ShoppingBag : ShoppingCart;
   return (
     <section className="space-y-5 rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
       <h1 className="flex items-center gap-3 text-2xl font-bold">
-        <Icon className="text-red-700" />{buying ? "Buy Now" : "Add to Cart"}
+        <ShoppingCart className="text-red-700" />Add to Cart
       </h1>
       <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-zinc-100 p-4">
         <div className="relative grid h-24 w-32 place-items-center overflow-hidden rounded-xl bg-zinc-900 [&_img]:object-cover">
@@ -53,10 +59,8 @@ async function Selection({ params }: Props) {
           <p className="mt-2 font-semibold">{price(product.effectivePrice)}</p>
         </div>
       </div>
-      <p className="text-sm leading-relaxed text-zinc-600">{buying
-        ? "Checkout is in preview. No order has been placed or payment taken."
-        : "Confirm this product to add one digital license to your cart."}</p>
-      {!buying && <AddToCart id={id} memberId={member.id} />}
+      <p className="text-sm leading-relaxed text-zinc-600">Confirm this product to add one digital license to your cart.</p>
+      <AddToCart id={id} memberId={memberId} />
       <Button asChild><Link href={"/products/" + id}><ArrowLeft />Back to product</Link></Button>
     </section>
   );
@@ -64,8 +68,6 @@ async function Selection({ params }: Props) {
 
 export default function PurchasePage(props: Props) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 text-zinc-950">
-      <Suspense fallback={<p role="status">Checking your selection…</p>}><Selection {...props} /></Suspense>
-    </main>
+    <Suspense fallback={<p role="status">Checking your selection…</p>}><Selection {...props} /></Suspense>
   );
 }
