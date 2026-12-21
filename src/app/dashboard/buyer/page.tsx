@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { requireMember } from "@/lib/auth/guard";
 import { BuyerWelcome } from "@/features/buyers/BuyerWelcome";
+import { BuyerAccount } from "@/features/buyers/BuyerAccount";
 import { getCatalogPage } from "@/components/marketplace/getCatalogPage";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 
@@ -28,6 +29,7 @@ export default async function BuyerOverview() {
   return (
     <>
       <BuyerWelcome name={member.name} />
+      <BuyerAccount memberId={member.id} />
       <section aria-labelledby="latest-products">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <h2 id="latest-products" className="text-xl font-bold tracking-tight sm:text-2xl">New on Nexora</h2>

@@ -39,6 +39,7 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
         assert.doesNotMatch(html, /Taylor Blake|Buyer navigation/);
       } else {
         assert.match(html, /Buyer navigation/);
+        assert.match(html, /Loading account details/);
         assert.match(html, path.endsWith("profile") ? /Buyer account/ : /New products will appear/);
       }
     }

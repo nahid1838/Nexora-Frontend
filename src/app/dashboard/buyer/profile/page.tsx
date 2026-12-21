@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { BuyerAccount } from "@/features/buyers/BuyerAccount";
 import { requireMember } from "@/lib/auth/guard";
 
 export const metadata = { title: "Buyer profile | Nexora" };
@@ -19,6 +20,7 @@ export default async function BuyerProfile() {
           <p className="w-fit rounded-full bg-red-50 px-3 py-1 text-sm font-semibold text-red-800">Buyer account</p>
         </div>
       </div>
+      <BuyerAccount memberId={member.id} details />
     </section>
   );
 }
