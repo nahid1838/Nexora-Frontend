@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, PackageOpen, Search } from "lucide-react";
@@ -13,7 +14,8 @@ import { ListingInfo } from "./ListingInfo";
 
 export function ProductInventory({ memberId }: { memberId: string }) {
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
+  const requested = useSearchParams().get("status");
+  const status = statuses.find(value => value === requested) ?? "";
   const [search, setSearch] = useState("");
   const reduced = useReducedMotion();
   const query = useQuery({
@@ -32,6 +34,11 @@ export function ProductInventory({ memberId }: { memberId: string }) {
     window.scrollTo(0, 0);
   }
 
+  function filterStatus(value: string) {
+    window.history.replaceState(null, "", value ? productsPath + "?status=" + value : productsPath);
+    changePage(1);
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -45,7 +52,7 @@ export function ProductInventory({ memberId }: { memberId: string }) {
           {["", ...statuses].map(value => (
             <Button key={value} variant="ghost" aria-pressed={value === status}
               className="px-3 aria-pressed:bg-white aria-pressed:text-black"
-              onClick={() => { setStatus(value); changePage(1); }}>{value || "All"}</Button>
+              onClick={() => filterStatus(value)}>{value || "All"}</Button>
           ))}
         </div>
       </div>
@@ -62,7 +69,7 @@ export function ProductInventory({ memberId }: { memberId: string }) {
             <SellerCard className="space-y-3 text-center">
               <PackageOpen className="mx-auto text-[#ff858a]" size={36} />
               <h2 className="text-lg font-semibold">{term || status ? "No matching products" : "No products yet"}</h2>
-              {term || status ? <Button variant="secondary" onClick={() => { setStatus(""); changePage(1); }}>Clear filters</Button>
+              {term || status ? <Button variant="secondary" onClick={() => filterStatus("")}>Clear filters</Button>
                 : <Button asChild><Link href={productsPath + "/add"}>Create your first listing</Link></Button>}
             </SellerCard>
           ) : (

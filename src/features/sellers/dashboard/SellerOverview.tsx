@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, UserRound, Wallet, BadgePercent } from "lucide-react";
+import { ArrowUpRight, Wallet, BadgePercent } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { Button } from "@/components/ui/button";
 import type { Member } from "@/lib/auth/session";
 import { SellerCard } from "./SellerCard";
 import { RecentProducts } from "./RecentProducts";
+import { ProductApproval } from "./ProductApproval";
 
 function EarningsCard() {
   return (
@@ -38,14 +39,13 @@ function RevenueSplit() {
   return (
     <SellerCard className="flex flex-col">
       <h2 className="flex items-center gap-2 font-semibold"><BadgePercent size={19} /> Revenue split</h2>
-      <div className="relative mx-auto my-5 grid size-40 place-items-center">
-        <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden="true">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="#eeeef4" strokeWidth="13" />
-          <motion.circle cx="60" cy="60" r="52" fill="none" stroke="#ff5258" strokeWidth="13"
-            initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: .9 }}
-            transition={{ duration: .7, ease: "easeOut" }} />
-        </svg>
-        <div className="text-center"><strong className="text-3xl tracking-tight">90%</strong><p className="text-xs text-[#b4b4be]">Your share</p></div>
+      <p className="mt-5 flex items-baseline gap-2 text-sm text-[#b4b4be]">
+        <strong className="text-3xl tracking-tight text-white">90%</strong> Your share
+      </p>
+      <div aria-hidden="true" className="my-5 flex h-3 gap-1">
+        <motion.span className="w-9/10 origin-left rounded-full bg-[#ff5258]"
+          initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .6 }} />
+        <span className="flex-1 rounded-full bg-white" />
       </div>
       <dl className="mt-auto grid gap-3 text-sm">
         <div className="flex justify-between"><dt className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-[#ff5258]" />Seller share</dt><dd>90%</dd></div>
@@ -61,16 +61,20 @@ export function SellerOverview({ member }: { member: Member }) {
     <motion.div initial={reduced ? false : { y: 8, opacity: .6 }} animate={{ y: 0, opacity: 1 }}
       transition={{ duration: .3 }} className="grid gap-5 tabular-nums md:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]">
       <EarningsCard />
-      <RevenueSplit />
-      <SellerCard className="flex flex-col">
-        <h2 className="flex items-center gap-2 font-semibold"><UserRound size={19} /> Seller account</h2>
-        <div className="my-6 flex flex-1 flex-col items-center justify-center gap-3 text-center">
-          <UserAvatar name={member.name} image={member.image} size={80} className="size-20 bg-[#39171e] text-xl font-bold text-[#ffb1b4] ring-4 ring-white/5" />
-          <strong className="max-w-full text-xl tracking-tight wrap-anywhere">{member.name}</strong>
-          <span className="rounded-full bg-[#26262b] px-3 py-1 text-xs text-[#b4b4be]">{member.role}</span>
-        </div>
-        <Button asChild variant="secondary"><Link href="/dashboard/seller/profile">My profile <ArrowUpRight /></Link></Button>
-      </SellerCard>
+      <ProductApproval memberId={member.id} />
+      <div className="grid min-w-0 gap-5">
+        <RevenueSplit />
+        <SellerCard className="flex flex-col justify-center gap-4">
+          <div className="flex items-center gap-3">
+            <UserAvatar name={member.name} image={member.image} size={48} className="size-12 shrink-0 bg-[#39171e] font-bold text-[#ffb1b4]" />
+            <div className="min-w-0 wrap-anywhere">
+              <strong>{member.name}</strong>
+              <p className="text-sm text-[#b4b4be]">{member.role} account</p>
+            </div>
+          </div>
+          <Button asChild variant="secondary"><Link href="/dashboard/seller/profile">My profile <ArrowUpRight /></Link></Button>
+        </SellerCard>
+      </div>
       <RecentProducts memberId={member.id} />
     </motion.div>
   );

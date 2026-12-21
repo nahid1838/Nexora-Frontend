@@ -45,6 +45,8 @@ test("the workspace, profile and product routes require a verified Seller", asyn
       else if (path) assert.match(html, /Back to overview/);
       else {
         assert.match(html, /Loading recent products/);
+        assert.match(html, /Product approval/);
+        assert.match(html, /Loading product counts/);
         assert.match(html, /Withdrawable balance is not tracked/);
         assert.match(html, /Search your six most recent products/);
       }
