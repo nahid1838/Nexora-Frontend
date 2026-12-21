@@ -81,10 +81,10 @@ export default async function ProductDetails({ params }: PageProps<"/products/[i
             {product.effectivePrice < product.regular && <del>{price(product.regular)}</del>}
           </div>
           <div className={styles.actions}>
-            <button disabled>Buy Now</button>
-            <button disabled>Add to Cart</button>
+            <Link prefetch={false} href={"/purchase/buy/" + product.id}>Buy Now</Link>
+            <Link prefetch={false} href={"/purchase/cart/" + product.id}>Add to Cart</Link>
           </div>
-          <p className={styles.note}>Checkout and cart are coming soon.</p>
+          <p className={styles.note}>A Buyer account is required. Cart and checkout are in preview.</p>
           <dl className={styles.specs}>
             <div><dt>File format</dt><dd>{product.file.type.toUpperCase()}</dd></div>
             <div><dt>File size</dt><dd>{fileSize(product.file.bytes)}</dd></div>

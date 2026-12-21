@@ -2,6 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { afterLogin, returnPath } from "../src/lib/auth/return-path.ts";
 
+test("only Buyers resume exact product actions after login", () => {
+  const id = "b".repeat(24);
+  for (const action of ["buy", "cart"]) {
+    const path = "/purchase/" + action + "/" + id;
+    assert.equal(afterLogin(path, "Buyer"), path);
+    assert.equal(afterLogin(path, "Seller"), "/dashboard/seller");
+    assert.equal(afterLogin(path, "Admin"), "/dashboard/admin");
+    for (const suffix of ["?price=1", "/../admin", "#redirect", "%2f"]) {
+      assert.equal(returnPath(path + suffix), "/");
+    }
+  }
+  assert.equal(returnPath("/purchase/other/" + id), "/");
+  assert.equal(returnPath("/purchase/cart/bad"), "/");
+});
+
 test("only Sellers resume valid product management paths", () => {
   const root = "/dashboard/seller/products";
   const id = "b".repeat(24);

@@ -178,6 +178,8 @@ test("the homepage renders approved catalog results, empty data and errors separ
   });
   await t.test("product pages show public information and handle missing listings", async () => {
     const detail = (await home("products/" + products[0].id)).replaceAll("<!-- -->", "");
+    assert.ok(detail.includes("/purchase/buy/" + products[0].id));
+    assert.ok(detail.includes("/purchase/cart/" + products[0].id));
     for (const value of ["Test collection 0 | Nexora", "A small icon set", "Includes editable vector files.",
       "Figma", "outline", "4.5 out of 5", "1.00 MiB", "10 Oct 2026", "Show preview 2 of 2",
       "/creators/" + products[1].id, "Buy Now", "Add to Cart"]) assert.ok(detail.includes(value), value);

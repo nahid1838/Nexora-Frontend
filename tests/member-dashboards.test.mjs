@@ -8,6 +8,10 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
   const api = createServer((request, response) => {
     const role = request.headers.cookie?.match(/fixture=(Admin|Buyer|Seller)/)?.[1];
     response.setHeader("Content-Type", "application/json");
+    if (request.url.startsWith("/api/products/")) {
+      if (request.url.endsWith("b")) response.statusCode = 404;
+      return response.end(JSON.stringify({ data: { name: "Studio pack", thumbnail: "", seller: "Sample", effectivePrice: 4500 } }));
+    }
     if (request.url.startsWith("/api/products?")) {
       return response.end(JSON.stringify({ data: [], meta: { total: 0 } }));
     }
@@ -28,6 +32,24 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
   await once(site, "listening");
   t.after(() => site.close());
   const origin = "http://127.0.0.1:" + site.address().port;
+  for (const action of ["buy", "cart"]) {
+    const path = "/purchase/" + action + "/" + "a".repeat(24);
+    for (const role of ["", "Admin", "Seller", "Buyer"]) {
+      const headers = role ? { cookie: "fixture=" + role } : {};
+      const response = await fetch(origin + path, { headers, redirect: "manual" });
+      const html = await response.text();
+      if (role === "Buyer") {
+        assert.match(html, /Studio pack/);
+        assert.match(html, action === "buy" ? /Checkout is in preview/ : /Cart is in preview/);
+      } else {
+        const redirect = response.headers.get("location") || html;
+        assert.ok(redirect.includes(role ? "/unauthorized" : "/login?returnTo=" + encodeURIComponent(path)));
+        assert.doesNotMatch(html, /Studio pack/);
+      }
+    }
+  }
+  const missing = await fetch(origin + "/purchase/buy/" + "b".repeat(24), { headers: { cookie: "fixture=Buyer" } });
+  assert.match(await missing.text(), /no longer available/);
   for (const path of ["/dashboard/buyer", "/dashboard/buyer/profile"]) {
     for (const role of ["", "Admin", "Seller", "Buyer"]) {
       const headers = role ? { cookie: "fixture=" + role } : {};
