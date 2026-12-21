@@ -63,6 +63,7 @@ export function Checkout(props: Props) {
   const { memberId, productId } = props;
   const reduced = useReducedMotion();
   const [checking, setChecking] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [confirmed, setConfirmed] = useState("");
   const [warning, setWarning] = useState("");
   const query = useQuery({
@@ -73,6 +74,48 @@ export function Checkout(props: Props) {
     refetchOnWindowFocus: false, refetchOnReconnect: false,
   });
   const quote = query.data;
+
+  async function openStripe(current: Quote) {
+    if (opening || confirmed !== current.fingerprint) return;
+    setOpening(true);
+    setWarning("");
+    // Keep one attempt across reloads, lost responses and the Stripe cancel link.
+    const storageKey = ["checkout", memberId, productId ?? "cart", current.fingerprint].join(":");
+    try {
+      const idempotencyKey = localStorage.getItem(storageKey) ?? crypto.randomUUID();
+      localStorage.setItem(storageKey, idempotencyKey);
+      const selection = productId ? { productIds: [productId] } : { fromCart: true };
+      const headers = await memberHeaders(memberId);
+      const response = await browserApi.post<ApiResult<{ status: string; url?: string }>>(
+        "/payments/init", { ...selection, fingerprint: current.fingerprint, idempotencyKey },
+        { headers, timeout: 30000 },
+      );
+      const { status, url } = response.data.data;
+      if (status === "Failed" || status === "Cancelled") {
+        localStorage.removeItem(storageKey);
+        setConfirmed("");
+        setWarning("The previous attempt ended. Review your total before trying again.");
+        await query.refetch();
+      } else if (status === "Pending" && url?.startsWith("https://checkout.stripe.com/")) {
+        window.location.assign(url);
+      } else {
+        setWarning("This order cannot accept another payment.");
+      }
+    } catch (cause) {
+      if (cause instanceof ApiError) {
+        setWarning(cause.message);
+        if (cause.code === "BELOW_MINIMUM") localStorage.removeItem(storageKey);
+        if (cause.code === "QUOTE_CHANGED") {
+          setConfirmed("");
+          await query.refetch();
+        }
+      } else {
+        setWarning("Couldn’t open Stripe. Allow browser storage and retry this checkout.");
+      }
+    } finally {
+      setOpening(false);
+    }
+  }
 
   async function confirm(current: Quote) {
     setChecking(true);
@@ -131,10 +174,11 @@ export function Checkout(props: Props) {
               {confirmed === quote.fingerprint && (
                 <p role="status" className="mb-4 flex items-center gap-2 text-sm"><CheckCircle2 size={18} />Total confirmed.</p>
               )}
-              <Button disabled={checking || query.isFetching} className="w-full" onClick={() => confirm(quote)}>
-                <ShieldCheck />{checking ? "Checking prices…" : confirmed === quote.fingerprint ? "Recheck total" : "Confirm total"}
+              <Button disabled={checking || opening || query.isFetching} className="w-full"
+                onClick={() => confirmed === quote.fingerprint ? openStripe(quote) : confirm(quote)}>
+                <ShieldCheck />{opening ? "Opening Stripe…" : checking ? "Checking prices…" : confirmed === quote.fingerprint ? "Continue to Stripe" : "Confirm total"}
               </Button>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-300">This checks current prices only. No order will be placed or payment taken.</p>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-300">Stripe test mode · Use test cards only. Payment verification and downloads are not enabled yet.</p>
             </aside>
           </motion.div>
         )}
