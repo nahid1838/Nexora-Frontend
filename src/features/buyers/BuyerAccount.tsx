@@ -9,8 +9,10 @@ import { browserApi } from "@/lib/api/browser";
 import type { ApiResult } from "@/lib/api/client";
 import { memberHeaders } from "@/lib/auth/session";
 import { BuyerProfileEditor } from "./BuyerProfileEditor";
+import { BuyerActivity, type Activity } from "./BuyerActivity";
 
 type Account = {
+  activity: Activity;
   name: string;
   email: string;
   emailVerified: boolean;
@@ -101,7 +103,7 @@ export function BuyerAccount({ memberId, details = false }: { memberId: string; 
       const response = await browserApi.get<ApiResult<Account>>("/dashboard/buyer", { headers, signal });
       return response.data.data;
     },
-    retry: false, gcTime: 0,
+    retry: false, gcTime: 0, staleTime: 0,
   });
   if (query.isPending) return (
     <div role="status" className={card + " motion-safe:animate-pulse"}>Loading account details…</div>
@@ -112,5 +114,11 @@ export function BuyerAccount({ memberId, details = false }: { memberId: string; 
       <Button onClick={() => query.refetch()}>Try again</Button>
     </div>
   );
-  return details ? <ContactDetails memberId={memberId} account={query.data} /> : <AccountStats account={query.data} />;
+  if (details) return <ContactDetails memberId={memberId} account={query.data} />;
+  return (
+    <>
+      <BuyerActivity activity={query.data.activity} memberId={memberId} />
+      <AccountStats account={query.data} />
+    </>
+  );
 }

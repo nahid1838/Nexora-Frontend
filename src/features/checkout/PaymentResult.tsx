@@ -12,9 +12,10 @@ import { ApiError, type ApiResult } from "@/lib/api/client";
 import { memberHeaders } from "@/lib/auth/session";
 import { cartKey } from "@/features/cart/api";
 import { paymentView, type Receipt } from "./payment-status";
+import { DownloadButton } from "./DownloadButton";
 
 const views = {
-  success: { icon: Check, title: "Payment successful", text: "Your order is confirmed. Keep this reference for your records." },
+  success: { icon: Check, title: "Payment successful", text: "Your files are ready. Download each ZIP below or bookmark this receipt for later." },
   pending: { icon: Clock3, title: "Verifying payment", text: "We’re waiting for confirmation from Stripe. Please don’t pay again." },
   open: { icon: CreditCard, title: "Checkout still open", text: "You left Stripe before completing payment. You can return to the same checkout." },
   failed: { icon: X, title: "Payment failed", text: "This attempt ended without a completed payment. Review your selection before trying again." },
@@ -115,6 +116,9 @@ export function PaymentResult({ memberId, orderId }: Props) {
               <li key={item.productId} className="flex flex-wrap justify-between gap-3 py-4 text-sm">
                 <span className="min-w-0 flex-1 basis-40 wrap-anywhere">{item.title}</span>
                 <strong>{price(item.amount)}</strong>
+                {view === "success" && (
+                  <DownloadButton memberId={memberId} orderId={orderId} productId={item.productId} title={item.title} />
+                )}
               </li>
             ))}
           </ul>

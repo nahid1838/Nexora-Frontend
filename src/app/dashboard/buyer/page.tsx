@@ -24,7 +24,7 @@ async function NewProducts() {
   );
 }
 
-export default async function BuyerOverview() {
+async function BuyerOverview() {
   const member = await requireMember("/dashboard/buyer", "Buyer");
   return (
     <>
@@ -40,5 +40,13 @@ export default async function BuyerOverview() {
         </Suspense>
       </section>
     </>
+  );
+}
+
+export default function BuyerPage() {
+  return (
+    <Suspense fallback={<p role="status" className="rounded-3xl bg-white p-6 motion-safe:animate-pulse">Loading overview…</p>}>
+      <BuyerOverview />
+    </Suspense>
   );
 }
