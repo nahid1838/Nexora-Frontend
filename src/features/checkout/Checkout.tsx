@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, CheckCircle2, ReceiptText, ShieldCheck } from "lucide-react";
@@ -66,6 +66,29 @@ export function Checkout(props: Props) {
   const [opening, setOpening] = useState(false);
   const [confirmed, setConfirmed] = useState("");
   const [warning, setWarning] = useState("");
+  const [returnNotice, setReturnNotice] = useState("");
+  const returnKey = ["stripe-return", memberId, productId ?? "cart"].join(":");
+
+  useEffect(() => {
+    let active = true;
+    async function checkReturn() {
+      const params = new URLSearchParams(window.location.search);
+      // Stripe's back link has no query string. Remember the order in this tab only.
+      const orderId = params.get("stripe") === "return"
+        ? params.get("order") : sessionStorage.getItem(returnKey);
+      if (!orderId || !/^[a-f0-9]{24}$/.test(orderId)) return;
+      const headers = await memberHeaders(memberId);
+      if (!active) return;
+      await browserApi.post("/payments/reconcile", { orderId }, { headers, timeout: 30000 });
+      if (!active) return;
+      if (sessionStorage.getItem(returnKey) === orderId) sessionStorage.removeItem(returnKey);
+      setReturnNotice("Checkout checked with Stripe. Returning here doesn’t confirm or cancel a payment.");
+    }
+    checkReturn().catch(() => {
+      if (active) setReturnNotice("Couldn’t check this order with Stripe. Refresh before retrying payment.");
+    });
+    return () => { active = false; };
+  }, [memberId, returnKey]);
   const query = useQuery({
     queryKey: ["checkout", memberId, productId ?? "cart"],
     queryFn: ({ signal }) => requestQuote(props, undefined, signal),
@@ -86,7 +109,7 @@ export function Checkout(props: Props) {
       localStorage.setItem(storageKey, idempotencyKey);
       const selection = productId ? { productIds: [productId] } : { fromCart: true };
       const headers = await memberHeaders(memberId);
-      const response = await browserApi.post<ApiResult<{ status: string; url?: string }>>(
+      const response = await browserApi.post<ApiResult<{ orderId: string; status: string; url?: string }>>(
         "/payments/init", { ...selection, fingerprint: current.fingerprint, idempotencyKey },
         { headers, timeout: 30000 },
       );
@@ -97,6 +120,7 @@ export function Checkout(props: Props) {
         setWarning("The previous attempt ended. Review your total before trying again.");
         await query.refetch();
       } else if (status === "Pending" && url?.startsWith("https://checkout.stripe.com/")) {
+        sessionStorage.setItem(returnKey, response.data.data.orderId);
         window.location.assign(url);
       } else {
         setWarning("This order cannot accept another payment.");
@@ -144,6 +168,7 @@ export function Checkout(props: Props) {
           <ArrowLeft size={17} />{productId ? "Back to product" : "Edit cart"}
         </Link>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Checkout</h1>
+        {returnNotice && <p role="status" className="rounded-xl bg-white p-4 text-sm text-zinc-700">{returnNotice}</p>}
         {query.isPending ? (
           <p role="status" className="rounded-3xl bg-white p-6 motion-safe:animate-pulse">Calculating your total…</p>
         ) : query.isError || !quote ? (
@@ -178,7 +203,7 @@ export function Checkout(props: Props) {
                 onClick={() => confirmed === quote.fingerprint ? openStripe(quote) : confirm(quote)}>
                 <ShieldCheck />{opening ? "Opening Stripe…" : checking ? "Checking prices…" : confirmed === quote.fingerprint ? "Continue to Stripe" : "Confirm total"}
               </Button>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-300">Stripe test mode · Use test cards only. Payment verification and downloads are not enabled yet.</p>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-300">Stripe test mode · Use test cards only. Order completion and downloads are not enabled yet.</p>
             </aside>
           </motion.div>
         )}
