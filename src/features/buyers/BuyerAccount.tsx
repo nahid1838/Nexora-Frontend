@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { browserApi } from "@/lib/api/browser";
 import type { ApiResult } from "@/lib/api/client";
 import { memberHeaders } from "@/lib/auth/session";
+import { BuyerProfileEditor } from "./BuyerProfileEditor";
 
 type Account = {
   name: string;
@@ -66,10 +67,13 @@ function AccountStats({ account }: { account: Account }) {
   );
 }
 
-function ContactDetails({ account }: { account: Account }) {
+function ContactDetails({ account, memberId }: { account: Account; memberId: string }) {
   return (
     <section className={card}>
-      <h2 className="text-lg font-bold">Account details</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">Account details</h2>
+        <BuyerProfileEditor memberId={memberId} account={account} />
+      </div>
       <dl className="mt-3 divide-y divide-zinc-100 text-sm">
         {[
           ["Email", account.email],
@@ -108,5 +112,5 @@ export function BuyerAccount({ memberId, details = false }: { memberId: string; 
       <Button onClick={() => query.refetch()}>Try again</Button>
     </div>
   );
-  return details ? <ContactDetails account={query.data} /> : <AccountStats account={query.data} />;
+  return details ? <ContactDetails memberId={memberId} account={query.data} /> : <AccountStats account={query.data} />;
 }
