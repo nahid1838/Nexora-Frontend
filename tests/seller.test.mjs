@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import test from "node:test";
 import next from "next";
 
-test("the Seller workspace and profile require a verified Seller", async t => {
+test("the workspace, profile and product routes require a verified Seller", async t => {
   const api = createServer((request, response) => {
     const role = request.headers.cookie?.match(/fixture=(Admin|Buyer|Seller)/)?.[1];
     response.setHeader("Content-Type", "application/json");
@@ -26,7 +26,8 @@ test("the Seller workspace and profile require a verified Seller", async t => {
   t.after(() => site.close());
   const base = "http://127.0.0.1:" + site.address().port + "/dashboard/seller";
 
-  for (const path of ["", "/profile"]) {
+  const product = "/products/" + "a".repeat(24);
+  for (const path of ["", "/profile", "/products", "/products/add", product, product + "/edit"]) {
     for (const role of ["", "Admin", "Buyer", "Seller"]) {
       const headers = role ? { cookie: "fixture=" + role } : {};
       const response = await fetch(base + path, { headers, redirect: "manual" });
@@ -40,7 +41,8 @@ test("the Seller workspace and profile require a verified Seller", async t => {
       assert.match(html, /Seller navigation/);
       assert.match(html, /Add New Product/);
       assert.match(html, /Taylor Blake/);
-      if (path) assert.match(html, /Back to overview/);
+      if (path.startsWith("/products")) assert.match(html, /My products|Listing details|Loading product/);
+      else if (path) assert.match(html, /Back to overview/);
       else {
         assert.match(html, /Loading recent products/);
         assert.match(html, /Withdrawable balance is not tracked/);

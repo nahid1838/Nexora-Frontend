@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, FileArchive, Images, Tags, ClipboardCheck } from "lucide-react";
+import { FileArchive, Images, Tags, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -17,7 +17,7 @@ export function NewProductSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button className="gap-1.5 px-3 text-xs sm:px-5 sm:text-sm"><Plus />Add New Product</Button>
+        <Button className="gap-1.5 px-3 text-xs sm:px-5 sm:text-sm"><ClipboardCheck />Listing checklist</Button>
       </SheetTrigger>
       <SheetContent>
         <SheetTitle className="pr-12 text-xl font-bold">New product checklist</SheetTitle>

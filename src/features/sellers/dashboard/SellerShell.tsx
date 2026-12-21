@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, LayoutDashboard, Menu, Package, Search, Store, UserRound, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LayoutDashboard, Menu, Package, Plus, Search, Store, UserRound, X } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -13,12 +13,22 @@ import { SignOut } from "@/features/auth/SignOut";
 import type { Member } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 import { NewProductSheet } from "./NewProductSheet";
+import { productsPath } from "../products/api";
+
+function heading(path: string) {
+  if (path === root) return "Seller overview";
+  if (path === productsPath) return "My products";
+  if (path.endsWith("/add")) return "Add New Product";
+  if (path.endsWith("/edit")) return "Edit product";
+  if (path.startsWith(productsPath + "/")) return "Product details";
+  return "My profile";
+}
 
 const root = "/dashboard/seller";
 export const SellerSearch = createContext("");
 const links = [
   { label: "Overview", href: root, icon: LayoutDashboard },
-  { label: "Recent products", href: root + "#recent-products", icon: Package },
+  { label: "Products", href: productsPath, icon: Package },
   { label: "My profile", href: root + "/profile", icon: UserRound },
   { label: "Marketplace", href: "/", icon: Store },
 ];
@@ -28,7 +38,8 @@ function Navigation({ close }: { close?: () => void }) {
   return (
     <nav aria-label="Seller navigation" className={cn("flex flex-col gap-2", !close && "rounded-full bg-[#1c1c20] p-2")}>
       {links.map(({ label, href, icon: Icon }) => (
-        <Link key={href} href={href} aria-label={label} aria-current={path === href ? "page" : undefined}
+        <Link key={href} href={href} aria-label={label}
+          aria-current={path === href || (href === productsPath && path.startsWith(href + "/")) ? "page" : undefined}
           onClick={close} className={cn("group relative flex min-h-12 items-center gap-3 rounded-full text-[#b4b4be] transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-[#d91c22] aria-[current=page]:text-white",
             close ? "px-4 text-sm font-semibold" : "size-12 justify-center")}>
           <Icon size={20} />
@@ -94,7 +105,11 @@ export function SellerShell({ member, children }: { member: Member; children: Re
                 </form>
               )}
               <div className="ml-auto flex items-center gap-3 sm:gap-5">
-                <NewProductSheet />
+                {path === productsPath + "/add" ? <NewProductSheet /> : (
+                  <Button asChild className="gap-1.5 px-3 text-xs sm:px-5 sm:text-sm">
+                    <Link href={productsPath + "/add"}><Plus />Add New Product</Link>
+                  </Button>
+                )}
                 <button popoverTarget="seller-account" aria-label={"Account menu for " + member.name}
                   className="flex cursor-pointer items-center gap-2 rounded-full">
                   <UserAvatar name={member.name} image={member.image} size={44} className="size-11 bg-[#39171e] font-bold text-[#ffb1b4]" />
@@ -109,7 +124,7 @@ export function SellerShell({ member, children }: { member: Member; children: Re
               </div>
             </header>
             <main>
-              <h1 className="mb-5 text-2xl font-bold tracking-tight sm:text-3xl">{path === root ? "Seller overview" : "My profile"}</h1>
+              <h1 className="mb-5 text-2xl font-bold tracking-tight sm:text-3xl">{heading(path)}</h1>
               <SellerSearch.Provider value={search}>{children}</SellerSearch.Provider>
             </main>
           </div>

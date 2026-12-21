@@ -2,6 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { afterLogin, returnPath } from "../src/lib/auth/return-path.ts";
 
+test("only Sellers resume valid product management paths", () => {
+  const root = "/dashboard/seller/products";
+  const id = "b".repeat(24);
+  for (const path of [root, root + "/add", root + "/" + id, root + "/" + id + "/edit"]) {
+    assert.equal(afterLogin(path, "Seller"), path);
+    assert.equal(afterLogin(path, "Buyer"), "/dashboard/buyer");
+    assert.equal(afterLogin(path, "Admin"), "/dashboard/admin");
+  }
+  assert.equal(returnPath(root + "/invalid/edit"), "/");
+});
+
 test("only the exact seller application return path is allowed", () => {
   assert.equal(returnPath("/become-a-seller"), "/become-a-seller");
   assert.equal(afterLogin("/become-a-seller", "Buyer"), "/become-a-seller#application");

@@ -4,37 +4,22 @@ import { useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Package, PackageOpen, SearchX } from "lucide-react";
 import { ProductCover } from "@/components/marketplace/ProductPreview";
-import { price, type ProductSummary } from "@/components/marketplace/ProductCard";
+import { price } from "@/components/marketplace/ProductCard";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { browserApi } from "@/lib/api/browser";
-import type { PaginatedResult } from "@/lib/api/client";
-import { memberHeaders } from "@/lib/auth/session";
+import { inventory, productsPath } from "../products/api";
 import { SellerCard } from "./SellerCard";
 import { SellerSearch } from "./SellerShell";
-
-type RecentProduct = Pick<ProductSummary, "id" | "thumbnail" | "name" | "effectivePrice"> & {
-  category: string | null;
-  status: "Pending" | "Approved" | "Rejected" | "Archived";
-};
-
-async function loadRecent(memberId: string, signal: AbortSignal) {
-  // Express derives ownership from the verified session, never from a URL parameter.
-  const headers = await memberHeaders(memberId);
-  const response = await browserApi.get<PaginatedResult<RecentProduct>>("/seller/products", {
-    headers, signal, params: { page: 1, pageSize: 6 },
-  });
-  return response.data.data;
-}
 
 export function RecentProducts({ memberId }: { memberId: string }) {
   const search = useContext(SellerSearch).trim().toLowerCase();
   const query = useQuery({
     queryKey: ["seller", "products", memberId, "recent"],
-    queryFn: ({ signal }) => loadRecent(memberId, signal),
+    queryFn: ({ signal }) => inventory(memberId, signal, 1, 6),
     retry: false,
     gcTime: 0,
   });
-  const products = query.data ?? [];
+  const products = query.data?.data ?? [];
   const results = products.filter(item =>
     [item.name, item.category, item.status].some(value => value?.toLowerCase().includes(search)));
 
@@ -43,6 +28,7 @@ export function RecentProducts({ memberId }: { memberId: string }) {
       className={search ? "order-first col-span-full scroll-mt-5" : "col-span-full scroll-mt-5"}>
       <h2 id="recent-heading" className="flex items-center gap-2 font-semibold">
         <Package size={19} /> Recent products
+        <Link className="ml-auto text-sm text-[#ff858a] hover:underline" href={productsPath}>View all</Link>
       </h2>
       {query.isPending ? (
         <div role="status" className="mt-5 space-y-3 motion-safe:animate-pulse">
@@ -73,7 +59,10 @@ export function RecentProducts({ memberId }: { memberId: string }) {
                 <span className="relative grid h-14 w-20 place-items-center overflow-hidden rounded-xl bg-[#26262b] text-center">
                   <ProductCover src={item.thumbnail} sizes="80px" />
                 </span>
-                <div className="wrap-anywhere"><strong>{item.name}</strong><p className="text-sm text-[#b4b4be]">{item.category ?? "Uncategorized"}</p></div>
+                <div className="wrap-anywhere">
+                  <Link href={productsPath + "/" + item.id} className="font-bold hover:underline">{item.name}</Link>
+                  <p className="text-sm text-[#b4b4be]">{item.category ?? "Uncategorized"}</p>
+                </div>
                 <span className="w-fit rounded-full border border-white/10 bg-[#26262b] px-2 py-1 text-xs data-[status=Rejected]:text-[#ff858a] data-[status=Pending]:text-amber-200" data-status={item.status}>{item.status}</span>
                 <span className="text-right font-semibold wrap-anywhere">{price(item.effectivePrice)}</span>
               </li>
