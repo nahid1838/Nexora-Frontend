@@ -2,6 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { afterLogin, returnPath } from "../src/lib/auth/return-path.ts";
 
+test("only Buyers can return to purchase history and transaction details", () => {
+  const root = "/dashboard/buyer/purchases";
+  for (const path of [root, root + "/" + "a".repeat(24)]) {
+    assert.equal(afterLogin(path, "Buyer"), path);
+    assert.equal(afterLogin(path, "Seller"), "/dashboard/seller");
+    assert.equal(returnPath(path + "?buyerId=other"), "/");
+  }
+  assert.equal(returnPath(root + "/invalid"), "/");
+});
+
 test("only Buyers resume exact product actions after login", () => {
   const id = "b".repeat(24);
   for (const action of ["buy", "cart"]) {

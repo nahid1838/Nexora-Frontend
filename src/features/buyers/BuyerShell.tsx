@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, Compass, House, LayoutDashboard, Menu, Search, ShoppingCart, Store, UserRound } from "lucide-react";
+import { ArrowUpRight, Compass, House, LayoutDashboard, Menu, ReceiptText, Search, ShoppingCart, Store, UserRound } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ const root = "/dashboard/buyer";
 const groups = [
   { title: "Workspace", links: [
     { href: root, label: "Overview", icon: LayoutDashboard },
+    { href: root + "/purchases", label: "My purchases", icon: ReceiptText },
     { href: "/cart", label: "My cart", icon: ShoppingCart },
     { href: root + "/profile", label: "My profile", icon: UserRound },
   ] },
@@ -33,7 +34,8 @@ function Navigation({ close }: { close?: () => void }) {
         <div key={group.title} className="space-y-1">
           <p className="mb-3 px-4 text-[11px] font-bold tracking-widest text-zinc-500 uppercase">{group.title}</p>
           {group.links.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} onClick={close} aria-current={path === href ? "page" : undefined}
+            <Link key={href} href={href} onClick={close}
+              aria-current={path === href || (href !== root && path.startsWith(href + "/")) ? "page" : undefined}
               className="flex min-h-12 items-center gap-3 rounded-2xl px-4 font-semibold transition-colors hover:bg-zinc-100 aria-[current=page]:bg-[#d91c22] aria-[current=page]:text-white">
               <Icon size={19} />{label}
             </Link>

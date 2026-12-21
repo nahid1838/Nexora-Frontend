@@ -44,14 +44,18 @@ export function BuyerActivity({ activity, memberId }: { activity: Activity; memb
 
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <section className={panel}>
-          <h2 className="text-xl font-bold tracking-tight">Recent purchases</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold tracking-tight">Recent purchases</h2>
+            <Link className="flex min-h-11 items-center gap-1 text-sm font-bold text-red-700 hover:underline"
+              href="/dashboard/buyer/purchases">View all <ArrowUpRight aria-hidden size={16} /></Link>
+          </div>
           {!activity.purchases.length && <p className={empty}>
             Your paid orders will appear here. <Link href="/explore" className="font-semibold text-red-700 underline">Explore products</Link>
           </p>}
           <ul className="mt-3 divide-y divide-zinc-100">
             {activity.purchases.map(order => (
               <li key={order.orderId}>
-                <Link href={"/payment/success?order=" + order.orderId} prefetch={false}
+                <Link href={"/dashboard/buyer/purchases/" + order.orderId} prefetch={false}
                   className="group flex flex-wrap items-center justify-between gap-3 rounded-xl py-4 focus-visible:outline-2 focus-visible:outline-red-700">
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="font-semibold wrap-anywhere group-hover:text-red-700">{order.title}

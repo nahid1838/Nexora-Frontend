@@ -9,7 +9,7 @@ export type Receipt = {
 };
 
 // A return URL is only a navigation hint. Require matching server states.
-export function paymentView(order: Receipt) {
+export function paymentView(order: Pick<Receipt, "status" | "paymentStatus" | "paidAt"> & { canResume?: boolean }) {
   const { status, paymentStatus } = order;
   if (status === "Completed" && paymentStatus === "Paid" && order.paidAt) return "success";
   if (status === "Failed" && paymentStatus === "Failed") return "failed";
