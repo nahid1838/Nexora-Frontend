@@ -3,6 +3,7 @@ import { ArrowUpRight, FileArchive } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { price } from "@/components/marketplace/ProductCard";
 import { DownloadButton } from "@/features/checkout/DownloadButton";
+import { ReviewEditor } from "@/features/reviews/ReviewEditor";
 import { paymentView, type Receipt } from "@/features/checkout/payment-status";
 
 export type Purchase = Omit<Receipt, "canResume"> & {
@@ -43,6 +44,7 @@ export function PurchaseCard({ memberId, order, page }: Props) {
             <FileArchive aria-hidden className="size-10 shrink-0 rounded-xl bg-red-50 p-2.5 text-red-700" />
             <span className="min-w-0 flex-1 basis-32 font-semibold wrap-anywhere">{item.title}</span>
             <span className="text-sm font-semibold tabular-nums">{price(item.amount)}</span>
+            {paid && <ReviewEditor memberId={memberId} productId={item.productId} title={item.title} />}
             {paid && <div className="w-full sm:w-auto">
               <DownloadButton memberId={memberId} orderId={orderId} productId={item.productId} title={item.title} />
             </div>}
