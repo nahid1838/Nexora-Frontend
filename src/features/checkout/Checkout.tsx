@@ -203,7 +203,7 @@ export function Checkout(props: Props) {
                 onClick={() => confirmed === quote.fingerprint ? openStripe(quote) : confirm(quote)}>
                 <ShieldCheck />{opening ? "Opening Stripe…" : checking ? "Checking prices…" : confirmed === quote.fingerprint ? "Continue to Stripe" : "Confirm total"}
               </Button>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-300">Stripe test mode · Use test cards only. Order completion and downloads are not enabled yet.</p>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-300">Stripe test mode · Use test cards only. Orders complete after verification. Downloads are not enabled yet.</p>
             </aside>
           </motion.div>
         )}
