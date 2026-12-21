@@ -4,10 +4,13 @@ import { createServer } from "node:http";
 import test from "node:test";
 import next from "next";
 
-test("the workspace, profile and product routes require a verified Seller", async t => {
+test("Buyer and Seller dashboards require the matching verified role", async t => {
   const api = createServer((request, response) => {
     const role = request.headers.cookie?.match(/fixture=(Admin|Buyer|Seller)/)?.[1];
     response.setHeader("Content-Type", "application/json");
+    if (request.url.startsWith("/api/products?")) {
+      return response.end(JSON.stringify({ data: [], meta: { total: 0 } }));
+    }
     if (!role) response.statusCode = 401;
     const data = { id: "fixture", role, name: "Taylor Blake", image: null };
     response.end(JSON.stringify(request.url === "/api/auth/token" ? { token: "seller-test-token" } : { data }));
@@ -24,7 +27,23 @@ test("the workspace, profile and product routes require a verified Seller", asyn
   site.listen(0, "127.0.0.1");
   await once(site, "listening");
   t.after(() => site.close());
-  const base = "http://127.0.0.1:" + site.address().port + "/dashboard/seller";
+  const origin = "http://127.0.0.1:" + site.address().port;
+  for (const path of ["/dashboard/buyer", "/dashboard/buyer/profile"]) {
+    for (const role of ["", "Admin", "Seller", "Buyer"]) {
+      const headers = role ? { cookie: "fixture=" + role } : {};
+      const response = await fetch(origin + path, { headers, redirect: "manual" });
+      const html = await response.text();
+      assert.doesNotMatch(html, /seller-test-token|You’re signed in/);
+      if (role !== "Buyer") {
+        assert.match(response.headers.get("location") || html, role ? /\/unauthorized/ : /\/login/);
+        assert.doesNotMatch(html, /Taylor Blake|Buyer navigation/);
+      } else {
+        assert.match(html, /Buyer navigation/);
+        assert.match(html, path.endsWith("profile") ? /Buyer account/ : /New products will appear/);
+      }
+    }
+  }
+  const base = origin + "/dashboard/seller";
 
   const product = "/products/" + "a".repeat(24);
   for (const path of ["", "/profile", "/products", "/products/add", product, product + "/edit"]) {

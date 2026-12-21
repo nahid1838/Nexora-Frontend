@@ -20,6 +20,8 @@ test("only the exact seller application return path is allowed", () => {
 });
 
 test("login respects role boundaries and resumes Buyer checkout", () => {
+  assert.equal(afterLogin(null, "Buyer"), "/dashboard/buyer");
+  assert.equal(afterLogin("/", "Buyer"), "/dashboard/buyer");
   assert.equal(afterLogin("/checkout", "Buyer"), "/checkout");
   assert.equal(afterLogin("/checkout", "Seller"), "/dashboard/seller");
   assert.equal(afterLogin("/dashboard/admin", "Buyer"), "/dashboard/buyer");
