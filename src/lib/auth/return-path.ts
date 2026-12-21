@@ -1,5 +1,5 @@
 export function purchasePath(path: string) {
-  return /^\/purchase\/(buy|cart)\/[a-f0-9]{24}$/.test(path);
+  return /^\/(?:purchase\/(?:buy|cart)\/|payment\/pending\?order=)[a-f0-9]{24}$/.test(path);
 }
 
 function sellerProducts(path: string) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
@@ -60,35 +61,29 @@ function CheckoutLine({ line }: { line: Line }) {
 }
 
 export function Checkout(props: Props) {
+  const router = useRouter();
   const { memberId, productId } = props;
   const reduced = useReducedMotion();
   const [checking, setChecking] = useState(false);
   const [opening, setOpening] = useState(false);
   const [confirmed, setConfirmed] = useState("");
   const [warning, setWarning] = useState("");
-  const [returnNotice, setReturnNotice] = useState("");
   const returnKey = ["stripe-return", memberId, productId ?? "cart"].join(":");
 
   useEffect(() => {
-    let active = true;
-    async function checkReturn() {
+    // Older Stripe sessions still return to the original checkout.
+    try {
       const params = new URLSearchParams(window.location.search);
       // Stripe's back link has no query string. Remember the order in this tab only.
       const orderId = params.get("stripe") === "return"
         ? params.get("order") : sessionStorage.getItem(returnKey);
       if (!orderId || !/^[a-f0-9]{24}$/.test(orderId)) return;
-      const headers = await memberHeaders(memberId);
-      if (!active) return;
-      await browserApi.post("/payments/reconcile", { orderId }, { headers, timeout: 30000 });
-      if (!active) return;
       if (sessionStorage.getItem(returnKey) === orderId) sessionStorage.removeItem(returnKey);
-      setReturnNotice("Checkout checked with Stripe. Returning here doesn’t confirm or cancel a payment.");
+      router.replace("/payment/pending?order=" + orderId);
+    } catch {
+      // Browser storage may be disabled.
     }
-    checkReturn().catch(() => {
-      if (active) setReturnNotice("Couldn’t check this order with Stripe. Refresh before retrying payment.");
-    });
-    return () => { active = false; };
-  }, [memberId, returnKey]);
+  }, [returnKey, router]);
   const query = useQuery({
     queryKey: ["checkout", memberId, productId ?? "cart"],
     queryFn: ({ signal }) => requestQuote(props, undefined, signal),
@@ -105,7 +100,7 @@ export function Checkout(props: Props) {
     // Keep one attempt across reloads, lost responses and the Stripe cancel link.
     const storageKey = ["checkout", memberId, productId ?? "cart", current.fingerprint].join(":");
     try {
-      const idempotencyKey = localStorage.getItem(storageKey) ?? crypto.randomUUID();
+      const idempotencyKey = localStorage.getItem(storageKey) ?? "v2:" + crypto.randomUUID();
       localStorage.setItem(storageKey, idempotencyKey);
       const selection = productId ? { productIds: [productId] } : { fromCart: true };
       const headers = await memberHeaders(memberId);
@@ -120,10 +115,10 @@ export function Checkout(props: Props) {
         setWarning("The previous attempt ended. Review your total before trying again.");
         await query.refetch();
       } else if (status === "Pending" && url?.startsWith("https://checkout.stripe.com/")) {
-        sessionStorage.setItem(returnKey, response.data.data.orderId);
+        if (!idempotencyKey.startsWith("v2:")) sessionStorage.setItem(returnKey, response.data.data.orderId);
         window.location.assign(url);
       } else {
-        setWarning("This order cannot accept another payment.");
+        router.push("/payment/pending?order=" + response.data.data.orderId);
       }
     } catch (cause) {
       if (cause instanceof ApiError) {
@@ -168,7 +163,6 @@ export function Checkout(props: Props) {
           <ArrowLeft size={17} />{productId ? "Back to product" : "Edit cart"}
         </Link>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Checkout</h1>
-        {returnNotice && <p role="status" className="rounded-xl bg-white p-4 text-sm text-zinc-700">{returnNotice}</p>}
         {query.isPending ? (
           <p role="status" className="rounded-3xl bg-white p-6 motion-safe:animate-pulse">Calculating your total…</p>
         ) : query.isError || !quote ? (
