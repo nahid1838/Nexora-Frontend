@@ -42,7 +42,11 @@ test("the workspace, profile and product routes require a verified Seller", asyn
       assert.match(html, /Add New Product/);
       assert.match(html, /Taylor Blake/);
       if (path.startsWith("/products")) assert.match(html, /My products|Listing details|Loading product/);
-      else if (path) assert.match(html, /Back to overview/);
+      else if (path) {
+        assert.match(html, /Back to overview/);
+        assert.match(html, /Loading seller profile/);
+        assert.match(html, /href="\/creators\/fixture"/);
+      }
       else {
         assert.match(html, /Loading recent products/);
         assert.match(html, /Product approval/);
