@@ -40,7 +40,7 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
       const html = await response.text();
       if (role === "Buyer") {
         assert.match(html, /Studio pack/);
-        assert.match(html, action === "buy" ? /Checkout is in preview/ : /Cart is in preview/);
+        assert.match(html, action === "buy" ? /Checkout is in preview/ : /Confirm this product/);
       } else {
         const redirect = response.headers.get("location") || html;
         assert.ok(redirect.includes(role ? "/unauthorized" : "/login?returnTo=" + encodeURIComponent(path)));
@@ -50,7 +50,7 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
   }
   const missing = await fetch(origin + "/purchase/buy/" + "b".repeat(24), { headers: { cookie: "fixture=Buyer" } });
   assert.match(await missing.text(), /no longer available/);
-  for (const path of ["/dashboard/buyer", "/dashboard/buyer/profile"]) {
+  for (const path of ["/cart", "/dashboard/buyer", "/dashboard/buyer/profile"]) {
     for (const role of ["", "Admin", "Seller", "Buyer"]) {
       const headers = role ? { cookie: "fixture=" + role } : {};
       const response = await fetch(origin + path, { headers, redirect: "manual" });
@@ -59,6 +59,8 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
       if (role !== "Buyer") {
         assert.match(response.headers.get("location") || html, role ? /\/unauthorized/ : /\/login/);
         assert.doesNotMatch(html, /Taylor Blake|Buyer navigation/);
+      } else if (path === "/cart") {
+        assert.match(html, /Loading your cart/);
       } else {
         assert.match(html, /Buyer navigation/);
         assert.match(html, /Loading account details/);

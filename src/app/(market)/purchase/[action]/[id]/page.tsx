@@ -9,6 +9,7 @@ import { serverApi } from "@/lib/api/server";
 import { ApiError, type ApiResult } from "@/lib/api/client";
 import { requireMember } from "@/lib/auth/guard";
 import { purchasePath } from "@/lib/auth/return-path";
+import { AddToCart } from "@/features/cart/AddToCart";
 
 export const metadata = { title: "Your selection | Nexora", robots: { index: false } };
 type Props = PageProps<"/purchase/[action]/[id]">;
@@ -17,7 +18,7 @@ async function Selection({ params }: Props) {
   const { action, id } = await params;
   const path = "/purchase/" + action + "/" + id;
   if (!purchasePath(path)) notFound();
-  await requireMember(path, "Buyer");
+  const member = await requireMember(path, "Buyer");
 
   // Reload public availability after login. A GET must never add items or charge a Buyer.
   let product: ProductSummary;
@@ -54,7 +55,8 @@ async function Selection({ params }: Props) {
       </div>
       <p className="text-sm leading-relaxed text-zinc-600">{buying
         ? "Checkout is in preview. No order has been placed or payment taken."
-        : "Cart is in preview. This item hasn’t been added yet."}</p>
+        : "Confirm this product to add one digital license to your cart."}</p>
+      {!buying && <AddToCart id={id} memberId={member.id} />}
       <Button asChild><Link href={"/products/" + id}><ArrowLeft />Back to product</Link></Button>
     </section>
   );

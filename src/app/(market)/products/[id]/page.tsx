@@ -6,6 +6,7 @@ import { serverApi } from "@/lib/api/server";
 import { ApiError, type ApiResult } from "@/lib/api/client";
 import { price, type ProductSummary } from "@/components/marketplace/ProductCard";
 import { ProductGallery } from "@/components/marketplace/ProductGallery";
+import { AddToCart } from "@/features/cart/AddToCart";
 import styles from "./product.module.css";
 
 type Product = ProductSummary & {
@@ -82,9 +83,9 @@ export default async function ProductDetails({ params }: PageProps<"/products/[i
           </div>
           <div className={styles.actions}>
             <Link prefetch={false} href={"/purchase/buy/" + product.id}>Buy Now</Link>
-            <Link prefetch={false} href={"/purchase/cart/" + product.id}>Add to Cart</Link>
+            <AddToCart id={product.id} />
           </div>
-          <p className={styles.note}>A Buyer account is required. Cart and checkout are in preview.</p>
+          <p className={styles.note}>Buyer account required · One digital license per product.</p>
           <dl className={styles.specs}>
             <div><dt>File format</dt><dd>{product.file.type.toUpperCase()}</dd></div>
             <div><dt>File size</dt><dd>{fileSize(product.file.bytes)}</dd></div>

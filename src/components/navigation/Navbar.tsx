@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { loadSession, sessionKey } from "@/lib/auth/session";
@@ -59,6 +60,11 @@ export function Navbar() {
         </Link>
         <div className={styles.desktop}>{navigation}</div>
         <div className={styles.actions}>
+          {user?.role === "Buyer" && (
+            <Link href="/cart" prefetch={false} aria-label="Shopping cart" className="grid size-11 place-items-center rounded-full hover:bg-white/15">
+              <ShoppingCart size={20} />
+            </Link>
+          )}
           {status ?? (user ? <AccountMenu key={path} user={user} /> : guestLinks)}
         </div>
         <MobileMenu key={path}>

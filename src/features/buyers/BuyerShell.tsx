@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, Compass, House, LayoutDashboard, Menu, Search, Store, UserRound } from "lucide-react";
+import { ArrowUpRight, Compass, House, LayoutDashboard, Menu, Search, ShoppingCart, Store, UserRound } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ const root = "/dashboard/buyer";
 const groups = [
   { title: "Workspace", links: [
     { href: root, label: "Overview", icon: LayoutDashboard },
+    { href: "/cart", label: "My cart", icon: ShoppingCart },
     { href: root + "/profile", label: "My profile", icon: UserRound },
   ] },
   { title: "Marketplace", links: [
