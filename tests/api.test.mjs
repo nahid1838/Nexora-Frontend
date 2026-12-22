@@ -11,6 +11,23 @@ test("API origins reject paths, credentials and invalid protocols", () => {
   }
 });
 
+test("Vercel builds require a deployed HTTPS backend while local development keeps its default", (t) => {
+  const original = process.env.API_ORIGIN;
+  t.after(() => {
+    if (original === undefined) delete process.env.API_ORIGIN;
+    else process.env.API_ORIGIN = original;
+  });
+  delete process.env.API_ORIGIN;
+  assert.equal(readApiOrigin(undefined, "development"), "http://localhost:5000");
+  for (const environment of ["preview", "production"]) {
+    for (const origin of [undefined, "http://example.org", "https://localhost", "https://127.0.0.1", "https://[::1]"]) {
+      assert.throws(() => readApiOrigin(origin, environment), /API_ORIGIN/);
+    }
+    const backend = "https://api.example.org";
+    assert.equal(readApiOrigin(backend, environment), backend);
+  }
+});
+
 test("typed client preserves request IDs and hides raw proxy errors", async () => {
   const client = createApiClient("/api");
   const error = { code: "NOT_FOUND", message: "Route not found.", requestId: "abc" };

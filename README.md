@@ -29,6 +29,8 @@ Open [localhost:3000](http://localhost:3000). The page lives in `src/app/(market
 
 The default Express origin is http://localhost:5000. To change it, copy `.env.example` to `.env.local` and set API_ORIGIN without a trailing slash or path. Restart Next.js and rebuild after changes because rewrites are compiled at build time. Set the deployment origin before building. Never put a secret in a NEXT_PUBLIC variable.
 
+For Vercel, set `API_ORIGIN` in the frontend project for Production and any Preview deployments. Use the HTTPS backend origin only, such as `https://api.example.org`. Using the frontend domain would loop the proxy. Keep Vercel system variables enabled so the build can detect `VERCEL_ENV`. No frontend environment file is required. After redeploying, check `/api/health` on the frontend domain and test a protected dashboard link while signed out and after signing in.
+
 ## Where code belongs
 
 - `src/app` owns routing. Parentheses group public pages without changing the URL. Later, protected pages will use a nested layout and role dashboards will live under dashboard. Keep page components thin.
