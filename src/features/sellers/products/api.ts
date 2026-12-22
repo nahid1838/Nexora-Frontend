@@ -1,6 +1,7 @@
 import { browserApi } from "@/lib/api/browser";
 import type { ApiResult, PaginatedResult } from "@/lib/api/client";
 import { memberHeaders } from "@/lib/auth/session";
+import { prepareListing } from "./listing-form";
 
 export const productsPath = "/dashboard/seller/products";
 const endpoint = "/seller/products";
@@ -61,10 +62,15 @@ export async function publishImage(memberId: string, image: File) {
 }
 
 export async function saveListing(memberId: string, body: FormData, id?: string) {
+  const fields = await prepareListing(body, async () => {
+    const headers = await memberHeaders(memberId);
+    const result = await browserApi.post<ApiResult<{ uploadId: string; url: string }>>(endpoint + "/uploads", {}, { headers });
+    return result.data.data;
+  });
   const headers = await memberHeaders(memberId);
   const response = await browserApi.request<ApiResult<Product>>({
     method: id ? "PATCH" : "POST", url: id ? endpoint + "/" + id : endpoint,
-    data: body, headers, timeout: 60000,
+    data: fields, headers, timeout: 60000,
   });
   return response.data.data;
 }

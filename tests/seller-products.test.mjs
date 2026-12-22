@@ -1,6 +1,32 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { listingBody, poisha, validateFile } from "../src/features/sellers/products/listing-form.ts";
+import { listingBody, poisha, validateFile, prepareListing } from "../src/features/sellers/products/listing-form.ts";
+
+test("large ZIPs go directly to storage and repeated metadata survives retries", async () => {
+  const body = new FormData();
+  const never = () => assert.fail("unexpected upload");
+  assert.equal(await prepareListing(body, never), body);
+  body.set("file", new File([new Uint8Array(4 * 1024 * 1024)], "small.zip"));
+  assert.equal(await prepareListing(body, never), body);
+  const file = new File([new Uint8Array(5 * 1024 * 1024)], "large.zip");
+  body.set("file", file);
+  body.append("tags", "a");
+  body.append("tags", "b");
+  const begin = async () => ({ uploadId: "fixture", url: "https://storage.example/upload" });
+  await assert.rejects(prepareListing(body, begin, async () => new Response(null, { status: 403 })), /upload failed/);
+  const fields = await prepareListing(body, begin, async (url, options) => {
+    assert.equal(url, "https://storage.example/upload");
+    assert.equal(options.method, "PUT");
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.body.size, file.size);
+    assert.deepEqual(options.headers, { "Content-Type": "application/zip" });
+    return new Response();
+  });
+  assert.equal(fields.has("file"), false);
+  assert.equal(fields.get("uploadId"), "fixture");
+  assert.deepEqual(fields.getAll("tags"), ["a", "b"]);
+  assert.ok(body.has("file"));
+});
 
 function form() {
   const input = new FormData();

@@ -52,3 +52,29 @@ export function listingBody(input: FormData, revision?: number) {
   } else if (!revision) throw new Error("Include a private ZIP file.");
   return body;
 }
+
+type Ticket = { uploadId: string; url: string };
+
+export async function prepareListing(body: FormData, begin: () => Promise<Ticket>, send = fetch) {
+  const file = body.get("file");
+  if (!(file instanceof File)) return body;
+  validateFile(file, "zip");
+  // Leave room for multipart fields below Vercel's request limit.
+  if (file.size <= 4 * 1024 * 1024) return body;
+
+  const { uploadId, url } = await begin();
+  // Never forward Nexora cookies or bearer tokens to storage.
+  const response = await send(url, {
+    method: "PUT", body: file, headers: { "Content-Type": "application/zip" },
+    credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!response.ok) throw new Error("ZIP upload failed. Please try again.");
+
+  const fields = new FormData();
+  for (const [name, value] of body) {
+    if (name !== "file") fields.append(name, value);
+  }
+  fields.set("uploadId", uploadId);
+  return fields;
+}
