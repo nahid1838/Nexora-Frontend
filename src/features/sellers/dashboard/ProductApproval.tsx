@@ -1,29 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, ChartPie, PackageOpen } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { browserApi } from "@/lib/api/browser";
-import type { ApiResult } from "@/lib/api/client";
-import { memberHeaders } from "@/lib/auth/session";
-import { productsPath, type Listing } from "../products/api";
+import { productsPath } from "../products/api";
+import type { Metrics, useSellerOverview } from "./useSellerOverview";
 import { SellerCard } from "./SellerCard";
 
-type Metrics = { total: number; counts: Record<Listing["status"], number> };
 const segments = [
   { status: "Approved", label: "Active", color: "#ff5258" },
   { status: "Pending", label: "Pending", color: "#ffcc75" },
   { status: "Rejected", label: "Rejected", color: "#f4f4fa" },
   { status: "Archived", label: "Archived", color: "#888896" },
 ] as const;
-
-async function loadMetrics(memberId: string, signal: AbortSignal) {
-  const headers = await memberHeaders(memberId);
-  const result = await browserApi.get<ApiResult<{ products: Metrics }>>("/dashboard/seller", { headers, signal });
-  return result.data.data.products;
-}
 
 function ApprovalDonut({ total, counts }: Metrics) {
   const reduced = useReducedMotion();
@@ -71,12 +61,7 @@ function ApprovalDonut({ total, counts }: Metrics) {
   );
 }
 
-export function ProductApproval({ memberId }: { memberId: string }) {
-  const query = useQuery({
-    queryKey: ["seller", "products", memberId, "approval"],
-    queryFn: ({ signal }) => loadMetrics(memberId, signal),
-    retry: false, gcTime: 0,
-  });
+export function ProductApproval({ query }: { query: ReturnType<typeof useSellerOverview> }) {
 
   return (
     <SellerCard aria-labelledby="approval-title" className="flex flex-col">
@@ -91,17 +76,17 @@ export function ProductApproval({ memberId }: { memberId: string }) {
         </div>
       ) : query.isError ? (
         <div role="alert" className="my-auto space-y-4 py-8 text-center text-sm">
-          <p>Couldn’t load product counts.</p>
+          <p>Couldn’t load your dashboard.</p>
           <Button variant="secondary" onClick={() => query.refetch()}>Try again</Button>
         </div>
-      ) : query.data.total === 0 ? (
+      ) : query.data.products.total === 0 ? (
         <div className="my-auto space-y-4 py-8 text-center">
           <PackageOpen size={36} className="mx-auto text-[#ff858a]" />
           <p className="font-semibold">0 products</p>
           <p className="text-sm text-[#b4b4be]">Submit your first product to track its approval here.</p>
           <Button asChild><Link href={productsPath + "/add"}>Add New Product</Link></Button>
         </div>
-      ) : <ApprovalDonut {...query.data} />}
+      ) : <ApprovalDonut {...query.data.products} />}
     </SellerCard>
   );
 }

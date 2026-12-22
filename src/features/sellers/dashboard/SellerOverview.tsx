@@ -9,10 +9,14 @@ import type { Member } from "@/lib/auth/session";
 import { SellerCard } from "./SellerCard";
 import { RecentProducts } from "./RecentProducts";
 import { ProductApproval } from "./ProductApproval";
+import { price } from "@/components/marketplace/ProductCard";
+import { useSellerOverview, type Analytics } from "./useSellerOverview";
+import { SalesChart } from "./SalesChart";
+import { ProductPerformance, RecentSales, RecentReviews } from "./SellerActivity";
 
-function EarningsCard() {
+function EarningsCard({ stats }: { stats: Analytics | undefined }) {
   return (
-    <SellerCard className="flex flex-col gap-5 md:col-span-2 xl:col-span-1">
+    <SellerCard className="flex flex-col gap-5 md:col-span-2 xl:col-span-1 xl:row-span-2">
       <h2 className="flex items-center gap-2 font-semibold"><Wallet size={19} /> Seller earnings</h2>
       <div className="relative isolate mt-3 flex-1">
         <div aria-hidden="true" className="absolute inset-x-6 -top-3 bottom-6 -z-10 rounded-3xl border border-red-300/20 bg-[#4b242b]" />
@@ -22,19 +26,24 @@ function EarningsCard() {
           <div className="relative flex items-center justify-between text-sm font-medium">
             Total earnings <span className="rounded-full bg-black/25 px-3 py-1 text-xs">BDT</span>
           </div>
-          <p className="relative mt-6 text-xl font-semibold tracking-tight">Unavailable</p>
-          <p className="relative mt-1 text-sm">Verified sales will appear here.</p>
+          <p className="relative mt-6 text-3xl font-bold tracking-tight wrap-anywhere">{stats ? price(stats.net) : "—"}</p>
+          <p className="relative mt-1 text-sm">Estimated net · All time</p>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="text-[#b4b4be]">Available earnings</span><strong>Unavailable</strong>
       </div>
       <p className="-mt-3 text-xs text-[#b4b4be]">Withdrawable balance is not tracked.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm text-[#b4b4be]">Total sales</span>
+        <strong>{stats ? stats.units.toLocaleString("en-US") + " units" : "—"}</strong>
+      </div>
+      {stats && <RecentSales sales={stats.recentSales} />}
     </SellerCard>
   );
 }
 
-function RevenueSplit() {
+function RevenueSplit({ stats }: { stats: Analytics | undefined }) {
   const reduced = useReducedMotion();
   return (
     <SellerCard className="flex flex-col">
@@ -47,9 +56,11 @@ function RevenueSplit() {
           initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: .6 }} />
         <span className="flex-1 rounded-full bg-white" />
       </div>
-      <dl className="mt-auto grid gap-3 text-sm">
-        <div className="flex justify-between"><dt className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-[#ff5258]" />Seller share</dt><dd>90%</dd></div>
-        <div className="flex justify-between"><dt className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-white" />Platform fee</dt><dd>10%</dd></div>
+      <p className="mb-3 text-xs text-[#b4b4be]">All time · BDT</p>
+      <dl className="mt-auto grid gap-3 text-sm wrap-anywhere">
+        <div className="flex flex-wrap justify-between gap-1"><dt>Gross sales</dt><dd>{stats ? price(stats.gross) : "—"}</dd></div>
+        <div className="flex flex-wrap justify-between gap-1 text-[#ff858a]"><dt>Seller share · 90%</dt><dd>{stats ? price(stats.net) : "—"}</dd></div>
+        <div className="flex flex-wrap justify-between gap-1"><dt>Platform fee · 10%</dt><dd>{stats ? price(stats.commission) : "—"}</dd></div>
       </dl>
     </SellerCard>
   );
@@ -57,13 +68,15 @@ function RevenueSplit() {
 
 export function SellerOverview({ member }: { member: Member }) {
   const reduced = useReducedMotion();
+  const query = useSellerOverview(member.id);
+  const stats = query.data?.analytics;
   return (
     <motion.div initial={reduced ? false : { y: 8, opacity: .6 }} animate={{ y: 0, opacity: 1 }}
       transition={{ duration: .3 }} className="grid gap-5 tabular-nums md:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]">
-      <EarningsCard />
-      <ProductApproval memberId={member.id} />
+      <EarningsCard stats={stats} />
+      <ProductApproval query={query} />
       <div className="grid min-w-0 gap-5">
-        <RevenueSplit />
+        <RevenueSplit stats={stats} />
         <SellerCard className="flex flex-col justify-center gap-4">
           <div className="flex items-center gap-3">
             <UserAvatar name={member.name} image={member.image} size={48} className="size-12 shrink-0 bg-[#39171e] font-bold text-[#ffb1b4]" />
@@ -75,6 +88,11 @@ export function SellerOverview({ member }: { member: Member }) {
           <Button asChild variant="secondary"><Link href="/dashboard/seller/profile">My profile <ArrowUpRight /></Link></Button>
         </SellerCard>
       </div>
+      {stats && <>
+        <SalesChart monthly={stats.monthly} />
+        <ProductPerformance products={stats.bestSellers} />
+        <RecentReviews stats={stats} />
+      </>}
       <RecentProducts memberId={member.id} />
     </motion.div>
   );
