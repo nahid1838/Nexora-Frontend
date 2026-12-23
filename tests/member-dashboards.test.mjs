@@ -82,7 +82,7 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
   const base = origin + "/dashboard/seller";
 
   const product = "/products/" + "a".repeat(24);
-  for (const path of ["", "/profile", "/sales", "/earnings", "/products", "/products/add", product, product + "/edit"]) {
+  for (const path of ["", "/profile", "/sales", "/earnings", "/reviews", "/products", "/products/add", product, product + "/edit"]) {
     for (const role of ["", "Admin", "Buyer", "Seller"]) {
       const headers = role ? { cookie: "fixture=" + role } : {};
       const response = await fetch(base + path, { headers, redirect: "manual" });
@@ -105,6 +105,9 @@ test("Buyer and Seller dashboards require the matching verified role", async t =
       } else if (path === "/earnings") {
         assert.match(html, /Loading earnings/);
         assert.match(html, />Earnings</);
+      } else if (path === "/reviews") {
+        assert.match(html, /Loading reviews/);
+        assert.match(html, />Reviews</);
       } else if (path) {
         assert.match(html, /Back to overview/);
         assert.match(html, /Loading seller profile/);

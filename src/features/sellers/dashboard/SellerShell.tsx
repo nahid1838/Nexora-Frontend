@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, LayoutDashboard, Menu, Package, Plus, ReceiptText, Search, Store, UserRound, Wallet, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LayoutDashboard, Menu, Package, Plus, ReceiptText, Search, Star, Store, UserRound, Wallet, X } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ function heading(path: string) {
   if (path === root) return "Seller overview";
   if (path === root + "/sales") return "Sales";
   if (path === root + "/earnings") return "Earnings";
+  if (path === root + "/reviews") return "Reviews";
   if (path === productsPath) return "My products";
   if (path.endsWith("/add")) return "Add New Product";
   if (path.endsWith("/edit")) return "Edit product";
@@ -32,6 +33,7 @@ const links = [
   { label: "Overview", href: root, icon: LayoutDashboard },
   { label: "Sales", href: root + "/sales", icon: ReceiptText },
   { label: "Earnings", href: root + "/earnings", icon: Wallet },
+  { label: "Reviews", href: root + "/reviews", icon: Star },
   { label: "Products", href: productsPath, icon: Package },
   { label: "My profile", href: root + "/profile", icon: UserRound },
   { label: "Marketplace", href: "/", icon: Store },
