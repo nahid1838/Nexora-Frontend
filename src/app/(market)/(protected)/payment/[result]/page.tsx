@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import { PaymentResult } from "@/features/checkout/PaymentResult";
 
@@ -17,7 +18,7 @@ async function Receipt({ params, searchParams }: Props) {
 
 export default function PaymentPage(props: Props) {
   return (
-    <Suspense fallback={<p role="status" className="p-12 text-center">Checking access…</p>}>
+    <Suspense fallback={<AccessLoading />}>
       <Receipt {...props} />
     </Suspense>
   );

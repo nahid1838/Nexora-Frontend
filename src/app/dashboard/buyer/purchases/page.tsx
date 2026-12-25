@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import { Purchases } from "@/features/purchases/Purchases";
 
@@ -14,7 +15,7 @@ async function History({ searchParams }: Props) {
 
 export default function Page(props: Props) {
   return (
-    <Suspense fallback={<p role="status">Checking access…</p>}>
+    <Suspense fallback={<AccessLoading />}>
       <History {...props} />
     </Suspense>
   );

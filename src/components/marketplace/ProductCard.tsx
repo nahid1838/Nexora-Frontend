@@ -25,18 +25,24 @@ export function price(poisha: number) {
   return "৳" + taka.format(poisha / 100);
 }
 
-export function ProductCard({ product, trending = false, reason = null }: {
+export function ProductCard({ product, trending = false, reason = null, compact = false }: {
   product: ProductSummary;
   trending?: boolean;
   reason?: string | null;
+  compact?: boolean;
 }) {
   const onSale = product.discountPrice !== null && product.effectivePrice < product.regular;
   const rated = product.ratingCount > 0 && product.averageRating !== null;
+  const coverSizes = compact
+    ? "(max-width: 352px) 92vw, (max-width: 1023px) 47vw, 24vw"
+    : trending
+      ? "(max-width: 560px) 92vw, (max-width: 1023px) 46vw, 310px"
+      : undefined;
 
   return (
-    <article className={styles.card}>
+    <article className={compact ? styles.card + " " + styles.compact : styles.card}>
       <div className={styles.cover}>
-        <ProductCover src={product.thumbnail} sizes={trending ? "(max-width: 560px) 92vw, (max-width: 1023px) 46vw, 310px" : undefined} />
+        <ProductCover src={product.thumbnail} sizes={coverSizes} />
         {trending ? <span className={styles.sale}>↗ Trending</span> : onSale && <span className={styles.sale}>On sale</span>}
         <ProductPreview id={product.id} name={product.name} />
       </div>

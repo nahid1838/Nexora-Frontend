@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { loadSession, sessionKey } from "@/lib/auth/session";
@@ -25,6 +26,7 @@ function MarketplaceLinks({ path }: { path: string }) {
 
 export function Navbar() {
   const path = usePathname();
+  const reduced = useReducedMotion() ?? false;
   const session = useQuery({ queryKey: sessionKey, queryFn: loadSession, retry: false });
   const user = session.data?.user;
   const navigation = <MarketplaceLinks path={path} />;
@@ -44,7 +46,15 @@ export function Navbar() {
 
   // A failed session lookup should not make a signed-in member look logged out.
   const status = session.isPending ? (
-    <span role="status" className={styles.loading}><span className="sr-only">Checking session…</span></span>
+    <span role="status" className={styles.loading + " relative overflow-hidden"}>
+      <span className="sr-only">Checking session…</span>
+      <motion.span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+        animate={reduced ? undefined : { x: ["-120%", "220%"] }}
+        transition={reduced ? undefined : { duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </span>
   ) : session.isError ? (
     <button className={styles.retry} onClick={() => session.refetch()} disabled={session.isFetching}>
       {session.isFetching ? "Checking…" : "Retry session"}

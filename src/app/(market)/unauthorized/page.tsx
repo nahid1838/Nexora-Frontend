@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { FeedbackPage } from "@/components/feedback/FeedbackPage";
-import { LoadingState } from "@/components/feedback/LoadingState";
 import ui from "@/components/ui/public.module.css";
 import { SignOut } from "@/features/auth/SignOut";
 
@@ -24,7 +24,7 @@ async function Message({ searchParams }: Props) {
 
 export default function Unauthorized(props: Props) {
   return (
-    <Suspense fallback={<main><LoadingState label="Checking access…" /></main>}>
+    <Suspense fallback={<main><AccessLoading /></main>}>
       <Message {...props} />
     </Suspense>
   );

@@ -23,7 +23,7 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
         </div>
         {trending.length ? (
           <div className={styles.products}>
-            {trending.map(product => <ProductCard key={product.id} product={product} trending />)}
+            {trending.map(product => <ProductCard key={product.id} product={product} trending compact />)}
           </div>
         ) : <p className={styles.empty}>Trending products will appear here after the first verified sales.</p>}
       </section>

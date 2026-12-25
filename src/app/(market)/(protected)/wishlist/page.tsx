@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import { Wishlist } from "@/features/selections/Wishlist";
 
@@ -12,7 +13,7 @@ async function SavedProducts() {
 export default function WishlistPage() {
   return (
     <main className="min-h-[65vh] bg-[#f7f7f8] px-4 py-10 text-zinc-950 sm:px-8">
-      <Suspense fallback={<p role="status">Checking access…</p>}><SavedProducts /></Suspense>
+      <Suspense fallback={<AccessLoading />}><SavedProducts /></Suspense>
     </main>
   );
 }

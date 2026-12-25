@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { ReviewList } from "@/features/reviews/ReviewList";
 import { requireMember } from "@/lib/auth/guard";
 
@@ -18,5 +19,5 @@ async function Reviews() {
 }
 
 export default function Page() {
-  return <Suspense fallback={<p role="status">Checking access…</p>}><Reviews /></Suspense>;
+  return <Suspense fallback={<AccessLoading />}><Reviews /></Suspense>;
 }

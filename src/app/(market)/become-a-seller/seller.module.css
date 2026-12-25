@@ -19,7 +19,7 @@
   display: grid;
   grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
   align-items: center;
-  padding-block: clamp(1.25rem, 2vw, 2rem) clamp(2.5rem, 4vw, 4rem);
+  padding-block: clamp(1rem, 1.5vw, 1.5rem) clamp(1.75rem, 2.5vw, 2.75rem);
 }
 
 .intro h1 {
@@ -42,7 +42,7 @@
 }
 .art {
   width: 100%;
-  max-width: 40rem;
+  max-width: 33rem;
   justify-self: center;
   overflow: visible;
 }

@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import type { Member } from "@/lib/auth/session";
 
@@ -12,7 +13,7 @@ async function Boundary({ children, path, role }: Props) {
 // Layouts handle navigation. Pages with private data must also check access before loading it.
 export function ProtectedLayout(props: Props) {
   return (
-    <Suspense fallback={<p role="status" className="p-8 text-center">Checking access…</p>}>
+    <Suspense fallback={<AccessLoading />}>
       <Boundary {...props} />
     </Suspense>
   );

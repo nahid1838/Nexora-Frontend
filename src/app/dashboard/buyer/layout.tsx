@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import { BuyerShell } from "@/features/buyers/BuyerShell";
 
@@ -11,7 +12,7 @@ async function BuyerBoundary({ children }: { children: ReactNode }) {
 
 export default function BuyerLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p role="status" className="p-8 text-center">Checking access…</p>}>
+    <Suspense fallback={<AccessLoading fullPage hint="Opening your buyer dashboard. This only takes a moment." />}>
       <BuyerBoundary>{children}</BuyerBoundary>
     </Suspense>
   );

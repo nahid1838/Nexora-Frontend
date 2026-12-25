@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 
 async function ProfileRedirect() {
@@ -8,5 +9,5 @@ async function ProfileRedirect() {
 }
 
 export default function Profile() {
-  return <Suspense fallback={<p role="status">Checking access…</p>}><ProfileRedirect /></Suspense>;
+  return <Suspense fallback={<AccessLoading />}><ProfileRedirect /></Suspense>;
 }

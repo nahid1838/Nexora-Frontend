@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import { AdminShell } from "@/features/admin/AdminShell";
 
@@ -14,7 +15,7 @@ async function AdminBoundary({ children }: { children: ReactNode }) {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p role="status" className="p-8 text-center">Checking access…</p>}>
+    <Suspense fallback={<AccessLoading fullPage hint="Opening your admin dashboard. This only takes a moment." />}>
       <AdminBoundary>{children}</AdminBoundary>
     </Suspense>
   );

@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 import { SellerShell } from "@/features/sellers/dashboard/SellerShell";
 
@@ -11,7 +12,7 @@ async function SellerBoundary({ children }: { children: ReactNode }) {
 
 export default function SellerLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p className="bg-[#0b0b0d] p-8 text-center text-white" role="status">Checking access…</p>}>
+    <Suspense fallback={<AccessLoading variant="dark" fullPage hint="Opening your seller dashboard. This only takes a moment." />}>
       <SellerBoundary>{children}</SellerBoundary>
     </Suspense>
   );

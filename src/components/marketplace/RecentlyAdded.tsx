@@ -25,7 +25,7 @@ export async function RecentlyAdded() {
         </div>
         {products.length ? (
           <div className={styles.products}>
-            {products.map(product => <ProductCard key={product.id} product={product} />)}
+            {products.map(product => <ProductCard key={product.id} product={product} compact />)}
           </div>
         ) : <p className={styles.empty}>New products will appear here once approved.</p>}
       </section>

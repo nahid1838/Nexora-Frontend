@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { AccessLoading } from "@/components/feedback/AccessLoading";
 import { requireMember } from "@/lib/auth/guard";
 
 async function DashboardRedirect() {
@@ -8,5 +9,5 @@ async function DashboardRedirect() {
 }
 
 export default function Dashboard() {
-  return <Suspense fallback={<p role="status">Checking access…</p>}><DashboardRedirect /></Suspense>;
+  return <Suspense fallback={<AccessLoading fullPage />}><DashboardRedirect /></Suspense>;
 }

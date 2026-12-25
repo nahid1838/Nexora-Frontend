@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { SignOut } from "@/features/auth/SignOut";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { Member } from "@/lib/auth/session";
+import { LinkPending } from "./LinkPending";
 import styles from "./navbar.module.css";
 
 export function MemberLinks({ user }: { user: Member }) {
@@ -15,7 +16,7 @@ export function MemberLinks({ user }: { user: Member }) {
       <Link href="/profile" prefetch={false}>My profile</Link>
       {user.role === "Buyer" && <Link href="/cart" prefetch={false}>My cart</Link>}
       {user.role === "Buyer" && <Link href="/wishlist" prefetch={false}>My wishlist</Link>}
-      <Link href={`/dashboard/${user.role.toLowerCase()}`} prefetch={false}>Dashboard</Link>
+      <Link href={`/dashboard/${user.role.toLowerCase()}`} prefetch={false} className="gap-1.5">Dashboard <LinkPending /></Link>
       <SignOut />
     </div>
   );
@@ -41,8 +42,8 @@ export function AccountMenu({ user }: { user: Member }) {
 
   return (
     <>
-      <Link className={styles.dashboard} href={`/dashboard/${user.role.toLowerCase()}`} prefetch={false}>
-        Dashboard
+      <Link className={styles.dashboard + " gap-1.5"} href={`/dashboard/${user.role.toLowerCase()}`} prefetch={false}>
+        Dashboard <LinkPending />
       </Link>
       <details ref={container} className={styles.account} onKeyDown={event => {
         if (event.key === "Escape") {
