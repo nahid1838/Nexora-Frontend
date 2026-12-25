@@ -16,6 +16,9 @@ const sections = [
     { href: dashboard + "/users", label: "Users", icon: "users" },
     { href: dashboard + "/sellers", label: "Sellers", icon: "store" },
     { href: dashboard + "/products", label: "Products", icon: "catalog" },
+    { href: dashboard + "/orders", label: "Orders", icon: "box" },
+    { href: dashboard + "/payments", label: "Payments", icon: "wallet" },
+    { href: dashboard + "/reviews", label: "Reviews", icon: "chat" },
     { href: dashboard + "/profile", label: "My profile", icon: "user" },
   ] },
   { title: "Marketplace", links: [

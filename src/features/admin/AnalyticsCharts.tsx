@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { price } from "@/components/marketplace/ProductCard";
 import type { Overview } from "./AdminAnalytics";
 import styles from "./analytics.module.css";
 
@@ -50,6 +51,32 @@ export function RegistrationChart({ registrations }: Pick<Overview, "registratio
               </time>
               <strong>{count.toLocaleString("en-US")}</strong>
               <span aria-hidden="true" style={{ "--size": count / max * 100 + "%" } as CSSProperties} />
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
+// Bars show verified gross per month; the units read as sales volume.
+export function RevenueChart({ sales }: Pick<Overview, "sales">) {
+  const max = Math.max(...sales.map(row => row.gross));
+  if (!max) return <p className={styles.empty}>No verified sales in the last six months.</p>;
+  return (
+    <>
+      <p className={styles.caption}>Last six months · Dhaka time · Completed and paid orders</p>
+      <ol className={styles.chart}>
+        {sales.map(({ month, units, gross }) => {
+          const date = new Date(month + "-01T00:00:00Z");
+          return (
+            <li key={month}>
+              <time dateTime={month}>
+                {date.toLocaleString("en-US", { month: "short", timeZone: "UTC" })}
+                <span className="sr-only"> {month.slice(0, 4)}</span>
+              </time>
+              <strong>{price(gross)} · {units} units</strong>
+              <span aria-hidden="true" style={{ "--size": gross / max * 100 + "%" } as CSSProperties} />
             </li>
           );
         })}

@@ -1,0 +1,10 @@
+/* Added on top of the shared directory styles: wrapped identifiers and detail lists. */
+.cell { overflow-wrap: anywhere; }
+
+.section { margin: 1.35rem 0 .35rem; font-size: .9rem; }
+
+.items, .activity { margin: .5rem 0 0; padding: 0; list-style: none; }
+.items li, .activity li { padding-block: .7rem; border-top: 1px solid var(--line); }
+.items strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.items span, .activity span { display: block; font-size: .83rem; color: var(--muted); overflow-wrap: anywhere; }
+.activity time { display: block; font-size: .84rem; font-weight: 600; }

@@ -1,0 +1,7 @@
+/* Star rating for the reviews table: one accessible label, five glyph stars. */
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.on { color: var(--accent); }
+.off { color: var(--muted); opacity: .45; }

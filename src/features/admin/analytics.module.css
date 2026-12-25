@@ -152,6 +152,7 @@
   .cards > div:nth-child(4) { animation-delay: .15s; }
   .cards > div:nth-child(5) { animation-delay: .2s; }
   .cards > div:nth-child(6) { animation-delay: .25s; }
+  .cards > div:nth-child(7) { animation-delay: .3s; }
   .cards > div:first-child::before { transition: transform .6s ease; }
   .cards > div:first-child:hover::before { transform: scale(1.15); }
   .cards > div:hover { transform: translateY(-3px); }

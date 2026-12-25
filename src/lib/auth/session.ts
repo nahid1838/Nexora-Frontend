@@ -1,7 +1,16 @@
 import { browserApi } from "@/lib/api/browser";
 import { ApiError } from "@/lib/api/client";
 
-export type Member = { id: string; name: string; role: "Buyer" | "Seller" | "Admin"; image?: string | null };
+export type Member = {
+  id: string;
+  name: string;
+  role: "Buyer" | "Seller" | "Admin";
+  image?: string | null;
+  // Own-account fields /me returns so the profile editor can prefill without guessing.
+  email?: string;
+  phone?: string | null;
+  bio?: string | null;
+};
 export const sessionKey = ["auth", "session"] as const;
 
 export async function loadSession() {

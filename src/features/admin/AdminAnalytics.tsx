@@ -4,9 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { browserApi } from "@/lib/api/browser";
 import type { ApiResult } from "@/lib/api/client";
 import { memberHeaders } from "@/lib/auth/session";
+import { price } from "@/components/marketplace/ProductCard";
 import { AdminIcon } from "./AdminIcon";
 import { AdminPanel } from "./AdminPanel";
-import { CategoryChart, RegistrationChart } from "./AnalyticsCharts";
+import { CategoryChart, RegistrationChart, RevenueChart } from "./AnalyticsCharts";
 import styles from "./analytics.module.css";
 
 export type Overview = {
@@ -15,7 +16,11 @@ export type Overview = {
   totalProducts: number;
   pendingProducts: number;
   pendingApplications: number;
+  totalOrders: number;
+  totalSales: number;
+  totalEarnings: number;
   registrations: { month: string; count: number }[];
+  sales: { month: string; units: number; gross: number }[];
   categories: { name: string; count: number }[];
 };
 
@@ -44,14 +49,15 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
   }
 
   const data = query.data;
-  // Only verified payment records can supply the two financial totals.
+  // Gross and commission come only from Completed orders whose payment is Paid.
   const cards = [
-    { label: "Total Earnings", value: null, icon: "wallet", detail: "10% platform commission" },
-    { label: "Total Sales", value: null, icon: "receipt", detail: "Gross value of verified sales" },
-    { label: "Total Users", value: data.totalUsers, icon: "user", detail: "All registered accounts" },
-    { label: "Total Products", value: data.totalProducts, icon: "catalog", detail: "Includes archived products" },
-    { label: "Pending Products", value: data.pendingProducts, icon: "clock", detail: "Awaiting product review" },
-    { label: "Pending Sellers", value: data.pendingApplications, icon: "shield", detail: "Applications awaiting review" },
+    { label: "Total Earnings", value: data.totalEarnings, icon: "wallet", detail: "10% platform commission", money: true },
+    { label: "Total Sales", value: data.totalSales, icon: "receipt", detail: "Gross value of verified sales", money: true },
+    { label: "Total Users", value: data.totalUsers, icon: "user", detail: "All registered accounts", money: false },
+    { label: "Total Products", value: data.totalProducts, icon: "catalog", detail: "Includes archived products", money: false },
+    { label: "Pending Products", value: data.pendingProducts, icon: "clock", detail: "Awaiting product review", money: false },
+    { label: "Pending Sellers", value: data.pendingApplications, icon: "shield", detail: "Applications awaiting review", money: false },
+    { label: "Total Orders", value: data.totalOrders, icon: "box", detail: "All marketplace orders", money: false },
   ] as const;
 
   return (
@@ -60,11 +66,7 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
         {cards.map(card => (
           <div key={card.label}>
             <dt><AdminIcon name={card.icon} />{card.label}</dt>
-            <dd>
-              {card.value === null
-                ? <span className={styles.unavailable}>Not available yet</span>
-                : card.value.toLocaleString("en-US")}
-            </dd>
+            <dd>{card.money ? price(card.value) : card.value.toLocaleString("en-US")}</dd>
             <dd className={styles.detail}>{card.detail}</dd>
           </div>
         ))}
@@ -84,6 +86,9 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
             </div>
           ))}
         </dl>
+      </AdminPanel>
+      <AdminPanel title="Sales and revenue">
+        <RevenueChart sales={data.sales} />
       </AdminPanel>
     </div>
   );
