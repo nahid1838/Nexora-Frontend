@@ -234,11 +234,11 @@ npm run build
 
 ## Deployment Notes (Vercel)
 
-- Set `API_ORIGIN` in the Vercel project to the HTTPS backend origin (for example `https://nexora-server-zeta.vercel.app`) with no `/api` suffix. Using the frontend domain would loop the proxy.
+- The frontend is deployed and working at <https://nexora-client-mocha.vercel.app>, connected to the live backend API at <https://nexora-server-zeta.vercel.app>.
+- Set `API_ORIGIN` in the Vercel project to the HTTPS backend origin (`https://nexora-server-zeta.vercel.app`) with no `/api` suffix. Using the frontend domain would loop the proxy.
 - Keep Vercel's system environment variables enabled so `VERCEL_ENV` is available.
 - Preview deployments may be protected by Vercel Authentication; verify production separately.
 - After deployment, confirm `/api/health` on the frontend domain returns JSON and test a protected dashboard link while signed out and while signed in.
-- Full production verification of the current Vercel deployment is still pending; do not treat the deployment as fully production-ready yet.
 
 ## Security Notes
 
