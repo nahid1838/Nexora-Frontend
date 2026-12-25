@@ -1,147 +1,98 @@
+/* Admin dashboard design tokens and shell-wide base rules.
+   The palette lives here (scoped to the admin shell wrapper) and is exposed to
+   Tailwind utilities through globals.css (@theme inline). */
 .shell {
-  --canvas: #eeeff9;
-  --panel: #fff;
-  --ink: #151625;
-  --muted: #575b72;
-  --active: #464be5;
-  --accent: #464be5;
-  --line: #e2e4f2;
+  --canvas: #eef0fb;
+  --panel: #ffffff;
+  --panel-2: #f7f8fe;
+  --ink: #14152b;
+  --muted: #5b5f7a;
+  --active: #4a4fe6;
+  --accent: #4a4fe6;
+  --line: #e1e3f4;
+  --soft: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --success: #0f7b66;
+  --danger: #b3223b;
+  --warning: #914808;
+  --red: #b3223b;
+  --rose: #aa2141;
+  --shadow-sm: 0 2px 10px rgb(33 34 102 / 0.06);
+  --shadow-md: 0 12px 34px rgb(33 34 102 / 0.1);
+  --shadow-lg: 0 26px 70px rgb(9 11 38 / 0.18);
   --gap: clamp(1rem, 2vw, 1.5rem);
   color-scheme: light;
-  display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  align-items: start;
-  padding: var(--gap);
-  gap: var(--gap);
-  min-height: 100dvh;
-  background: var(--canvas);
-  color: var(--ink);
 }
+
 .shell[data-theme="dark"] {
-  --canvas: #101225;
-  --panel: #1b1e35;
-  --ink: #f4f5ff;
-  --muted: #b9bed6;
-  --active: #4b50d9;
-  --accent: #9da5ff;
-  --line: #363a54;
+  --canvas: #0b0d20;
+  --panel: #161a33;
+  --panel-2: #1c2140;
+  --ink: #f3f5ff;
+  --muted: #a9afd0;
+  --active: #5055e8;
+  --accent: #a4abff;
+  --line: #2c3259;
+  --soft: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  --tint: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  --success: #6fe6cb;
+  --danger: #ff9bab;
+  --warning: #ffce84;
+  --red: #ff9bab;
+  --rose: #ffacc1;
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 16px 40px rgb(0 0 0 / 0.38);
+  --shadow-lg: 0 30px 80px rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
-.shell :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.shell button { cursor: pointer; }
-.shell svg { flex-shrink: 0; }
-.sidebar, .drawer, .panel, .dropdown, .header button {
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: 1.4rem;
-  box-shadow: 0 6px 22px #21226606;
-}
-.sidebar {
-  position: sticky;
-  top: var(--gap);
-  height: calc(100dvh - 2 * var(--gap));
-  overflow-y: auto;
-}
-.nav { padding: 1rem; min-height: 100%; }
-.brand, .brand a, .item, .header, .header button {
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-}
-.brand { justify-content: space-between; padding: .5rem .6rem; }
-.brand a { font-weight: 800; font-size: 1.3rem; letter-spacing: -.055em; gap: .65rem; }
-.nav p {
-  font-size: .69rem;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  font-weight: 650;
-}
-.nav p { color: var(--muted); margin: 2.4rem .9rem .65rem; }
-.item {
-  border-radius: .95rem;
-  padding: .9rem;
-  font-size: .92rem;
-  font-weight: 550;
-  margin-block: .25rem;
-}
-.item:hover, .dropdown > :is(a,button):hover { color: var(--accent); background: var(--canvas); }
-.item[aria-current] { background: var(--active); color: white; box-shadow: 0 6px 15px #464be52b; }
-.drawer { inset: 0 auto 0 0; margin: 0; border: 0; width: min(18rem, 92vw); height: 100dvh; max-height: none; border-radius: 0 1.4rem 1.4rem 0; }
-.drawer::backdrop { background: #090b26a6; }
-body:has(.drawer[open]) { overflow: hidden; }
-.workspace { min-width: 0; }
-.header { margin: .3rem 0 var(--gap); gap: .75rem; }
-.title { margin-right: auto; }
-.title h1 { font-size: clamp(1.15rem, 2.3vw, 1.85rem); line-height: 1.2; letter-spacing: -.045em; font-weight: 750; }
-.date { min-height: 1.25rem; margin-top: .25rem; color: var(--muted); font-size: .85rem; }
-.header button, .brand button { min-width: 44px; min-height: 44px; justify-content: center; display: flex; align-items: center; }
-.header button:hover, .brand button:hover { color: var(--accent); }
-.header .mobile, .date span:last-child, .sun, .shell[data-theme="dark"] .moon { display: none; }
-.shell[data-theme="dark"] .sun { display: block; }
-.header .account { background: transparent; box-shadow: none; gap: .65rem; text-align: left; }
-.avatar { display: grid; place-items: center; width: 44px; height: 44px; background: var(--active); color: white; border-radius: 50%; font-weight: 650; }
-.account span:nth-child(2) { font-weight: 650; font-size: .9rem; max-width: 13vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account small { display: block; color: var(--muted); font-weight: 450; }
-.menuIdentity {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  padding: .6rem;
-  max-width: min(16rem, 75vw);
-  overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--line);
-}
-.profilePhoto { width: 72px; height: 72px; background: var(--active); color: white; font-size: 1.3rem; font-weight: 650; margin-bottom: 1rem; }
-.dropdown {
-  position: fixed;
-  inset: calc(var(--gap) + 4.5rem) var(--gap) auto auto;
-  margin: 0;
-  padding: .5rem;
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 42px #090b2626;
-  min-width: 11rem;
-}
-.dropdown > :is(a,button) { display: block; background: transparent; width: 100%; text-align: left; padding: .8rem 1rem; border-radius: .85rem; font-size: .9rem; }
-.panel { min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); }
-.panel h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -.035em; }
-.details > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
-.details dt { color: var(--muted); }
-.details dd { font-weight: 600; overflow-wrap: anywhere; }
-@media (min-width: 1024px) {
-  .shell[data-collapsed="true"] { grid-template-columns: 5.25rem minmax(0, 1fr); }
-  .shell[data-collapsed="true"] .sidebar :is(.brand,.item) { justify-content: center; padding-inline: 0; }
-  .shell[data-collapsed="true"] .sidebar :is(span,p) { position: absolute; width: 1px; height: 1px; overflow: hidden; margin: 0; clip-path: inset(50%); }
-  .shell[data-collapsed="true"] .sidebar .nav > div { margin-bottom: 2rem; }
-}
-@media (max-width: 1023px) {
-  .shell { grid-template-columns: minmax(0,1fr); }
-  .sidebar, .header .desktop { display: none; }
-  .header .mobile { display: flex; }
-}
-@media (max-width: 740px) {
-  .account span:nth-child(2), .account > svg, .date span:first-child { display: none; }
-  .date span:last-child { display: block; }
-  .date { font-size: .75rem; }
-  .header { gap: .45rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .shell { transition: background-color .2s, grid-template-columns .2s; }
-  .item { transition: background-color .18s, transform .18s; }
-  .drawer[open], .dropdown:popover-open, .details { animation: enter .22s ease-out; }
-}
-@keyframes enter { from { opacity: 0; translate: 0 6px; } }
 
 @media (prefers-color-scheme: dark) {
   .shell[data-theme="system"] {
-    --canvas: #101225;
-    --panel: #1b1e35;
-    --ink: #f4f5ff;
-    --muted: #b9bed6;
-    --active: #4b50d9;
-    --accent: #9da5ff;
-    --line: #363a54;
+    --canvas: #0b0d20;
+    --panel: #161a33;
+    --panel-2: #1c2140;
+    --ink: #f3f5ff;
+    --muted: #a9afd0;
+    --active: #5055e8;
+    --accent: #a4abff;
+    --line: #2c3259;
+    --soft: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    --tint: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    --success: #6fe6cb;
+    --danger: #ff9bab;
+    --warning: #ffce84;
+    --red: #ff9bab;
+    --rose: #ffacc1;
+    --shadow-sm: 0 2px 10px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 16px 40px rgb(0 0 0 / 0.38);
+    --shadow-lg: 0 30px 80px rgb(0 0 0 / 0.55);
     color-scheme: dark;
   }
-  .shell[data-theme="system"] .moon { display: none; }
-  .shell[data-theme="system"] .sun { display: block; }
+}
+
+.shell :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.shell button { cursor: pointer; }
+.shell svg { flex-shrink: 0; }
+
+/* Hook class on the mobile navigation <dialog>: locks page scroll while open. */
+body:has(.drawer[open]) { overflow: hidden; }
+
+/* Shared admin surfaces still used by the profile route and legacy panels.
+   These migrate to Tailwind in the final parts. */
+.panel {
+  min-width: 0;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-radius: 1.4rem;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 6px 22px #21226606;
+}
+.panel h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.035em; }
+.profilePhoto { width: 72px; height: 72px; background: var(--active); color: white; font-size: 1.3rem; font-weight: 650; margin-bottom: 1rem; }
+.details > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+.details dt { color: var(--muted); }
+.details dd { font-weight: 600; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .details { animation: admin-enter 0.22s ease-out; }
 }
