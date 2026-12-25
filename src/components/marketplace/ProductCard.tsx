@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { ProductCover, ProductPreview } from "./ProductPreview";
 import { ProductActions } from "@/features/selections/ProductActions";
 import styles from "./ProductCard.module.css";
@@ -24,7 +25,11 @@ export function price(poisha: number) {
   return "৳" + taka.format(poisha / 100);
 }
 
-export function ProductCard({ product, trending = false }: { product: ProductSummary; trending?: boolean }) {
+export function ProductCard({ product, trending = false, reason = null }: {
+  product: ProductSummary;
+  trending?: boolean;
+  reason?: string | null;
+}) {
   const onSale = product.discountPrice !== null && product.effectivePrice < product.regular;
   const rated = product.ratingCount > 0 && product.averageRating !== null;
 
@@ -48,6 +53,14 @@ export function ProductCard({ product, trending = false }: { product: ProductSum
         <p className={styles.seller} title={product.seller}>
           By <Link href={"/creators/" + product.sellerId} prefetch={false}>{product.seller}</Link>
         </p>
+        {reason && (
+          <div className="mb-4 rounded-xl border border-red-100 bg-red-50/70 px-3 py-2.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#b21220]">
+              <Sparkles size={13} aria-hidden="true" /> Why this match
+            </p>
+            <p className="mt-1 break-words text-sm leading-snug text-zinc-700">{reason}</p>
+          </div>
+        )}
         <div className={styles.bottom}>
           <p className={styles.price}>
             <strong>{price(product.effectivePrice)}</strong>

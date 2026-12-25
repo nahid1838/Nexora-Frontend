@@ -9,6 +9,7 @@ import { ProductSort } from "./ProductSort";
 import { searchKeyword, searchUrl } from "./searchUrl";
 import { CategoryNav, type Category } from "./CategoryNav";
 import { FeaturedProducts } from "./FeaturedProducts";
+import { AiFinder } from "@/features/recommendations/AiFinder";
 import styles from "./Discovery.module.css";
 
 async function getCategories() {
@@ -53,6 +54,7 @@ export async function DiscoveryPanel({ searchParams, explore = false }: Props) {
         <h2>Find what you need</h2>
         <ProductSearch query={q} filters={filters} />
       </div>
+      <AiFinder />
       {explore && <CatalogFilters query={q} filters={filters} />}
       <div className={styles.content}>
         <Suspense fallback={<p className={styles.loading}>Loading categories…</p>}>
