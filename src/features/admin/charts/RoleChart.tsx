@@ -17,7 +17,7 @@ export function RoleChart({ roles, totalUsers }: { roles: Overview["roles"]; tot
     <div className="flex flex-1 flex-col">
       <dl className="grid flex-1 content-between gap-3">
         {rows.map((row, index) => (
-          <div key={row.role} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-3 rounded-2xl border border-line/70 bg-canvas/45 p-3.5 transition-colors duration-200 hover:border-line">
+          <div key={row.role} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-3 rounded-2xl border border-line/70 bg-canvas/45 p-3.5 transition-colors duration-200 hover:border-line motion-reduce:transition-none">
             <dt className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
               <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: row.color }} />
               <span className="truncate">{row.role}s</span>

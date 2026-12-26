@@ -10,7 +10,7 @@ export function ChartCard({ title, icon, tone = "bg-soft text-accent", className
 }) {
   return (
     <section aria-label={title}
-      className={"flex h-full min-w-0 flex-col rounded-[1.5rem] border border-line/80 bg-panel p-4 shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)] sm:p-5 " + className}>
+      className={"flex h-full min-w-0 flex-col rounded-[1.5rem] border border-line/80 bg-panel p-4 shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)] motion-reduce:transition-none sm:p-5 " + className}>
       <header className="flex items-center gap-2.5">
         <span className={"grid size-9 shrink-0 place-items-center rounded-xl " + tone}>
           <AdminIcon name={icon} />

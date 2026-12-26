@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/client";
+import { cn } from "@/lib/utils";
+import shell from "../admin.module.css";
 import { AdminIcon } from "../AdminIcon";
+import {
+  alertBox, dangerButton, dialogActions, dialogCloseButton, dialogSection, dialogTextarea, infoBox,
+  primaryButton, reviewBadge, reviewBadgeDot, reviewStatusTone, softButton,
+} from "../ui";
+import { ApplicantAvatar } from "./ApplicantAvatar";
 import { inspectApplication, reviewApplication, type Decision } from "./reviewApi";
-import styles from "../review.module.css";
 
 type Props = {
   memberId: string;
@@ -11,6 +19,20 @@ type Props = {
   onClose: () => void;
   onReviewed: (message: string) => void;
 };
+
+const dialogPanel = "m-auto max-h-[90dvh] w-[min(40rem,94vw)] overflow-hidden rounded-3xl border border-line bg-panel p-0 text-[0.9rem] text-ink shadow-[0_28px_80px_#08092259] backdrop:bg-[#090b2699] backdrop:backdrop-blur-[4px] motion-safe:open:animate-enter";
+const fieldLabel = "text-[0.74rem] font-medium text-muted";
+const fieldValue = "mt-1 text-[0.9rem] leading-relaxed font-medium whitespace-pre-wrap wrap-anywhere";
+const actionButton = "flex items-center justify-center gap-2 [&_svg]:size-[18px]";
+
+function Detail({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("min-w-0", className)}>
+      <dt className={fieldLabel}>{label}</dt>
+      <dd className={fieldValue}>{children}</dd>
+    </div>
+  );
+}
 
 export function ApplicationDialog({ memberId, id, onClose, onReviewed }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,69 +71,97 @@ export function ApplicationDialog({ memberId, id, onClose, onReviewed }: Props) 
   const stale = save.error instanceof ApiError && save.error.status === 409;
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="review-title"
+    <dialog ref={dialog} className={cn(shell.modal, dialogPanel)} aria-labelledby="review-title"
       onCancel={event => { event.preventDefault(); if (!save.isPending) onClose(); }}>
-      <div className={styles.heading}>
-        <h2 id="review-title">Application details</h2>
-        <button aria-label="Close application" disabled={save.isPending} onClick={onClose}><AdminIcon name="close" /></button>
-      </div>
-      {query.isFetching ? <p role="status">Loading details…</p> : query.isError ? (
-        <p role="alert">Couldn’t load this application. <button onClick={() => query.refetch()}>Try again</button></p>
-      ) : application && (
-        <>
-          <div className={styles.store}>
-            <h3>{application.storeName}</h3>
-            <span className={styles.badge} data-status={application.status}>{application.status}</span>
+      <div className="flex max-h-[90dvh] flex-col">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-4 sm:px-7 sm:py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-2xl bg-soft text-accent sm:size-11"><AdminIcon name="store" /></span>
+            <h2 id="review-title" className="text-[1.3rem] font-[720] tracking-[-0.04em]">Application details</h2>
           </div>
-          <dl className={styles.details}>
-            <div><dt>Store description</dt><dd>{application.description}</dd></div>
-            <div><dt>Contact</dt><dd>{application.contact}</dd></div>
-            <div><dt>Applicant ID</dt><dd>{application.buyerId}</dd></div>
-            <div><dt>Submitted</dt><dd>{new Date(application.createdAt).toLocaleString()}</dd></div>
-            {application.reviewedAt && <div><dt>Reviewed</dt><dd>{new Date(application.reviewedAt).toLocaleString()}</dd></div>}
-            {application.reason && <div><dt>Feedback</dt><dd>{application.reason}</dd></div>}
-          </dl>
-          {application.status === "Pending" && (application.buyerId === memberId ? (
-            <p className={styles.notice}>Another Admin must review your application.</p>
-          ) : !decision ? (
-            <div className={styles.actions}>
-              <button className={styles.reject} onClick={() => setDecision("Rejected")}><AdminIcon name="close" />Reject</button>
-              <button className={styles.primary} onClick={() => setDecision("Approved")}><AdminIcon name="check" />Approve</button>
-            </div>
-          ) : (
-            <form onSubmit={event => {
-              event.preventDefault();
-              if (save.isPending || stale || (rejecting && !reason.trim())) return;
-              save.mutate(rejecting ? { status: "Rejected", reason: reason.trim() } : { status: "Approved" });
-            }}>
-              {rejecting ? (
-                <>
-                  <label htmlFor="reason">Feedback for the applicant</label>
-                  <textarea id="reason" autoFocus required maxLength={1500} rows={4} value={reason} disabled={save.isPending}
-                    placeholder="Explain what needs to change before they reapply."
-                    onChange={event => setReason(event.target.value)} />
-                  <small>{reason.length} / 1,500 characters</small>
-                </>
-              ) : (
-                <p className={styles.notice}>Approve this store and grant Seller access? The applicant’s current sessions will end.</p>
-              )}
-              {save.isError && <p role="alert">{save.error instanceof ApiError && save.error.status < 500
-                ? save.error.message : "Couldn’t confirm the decision. Reload the application to check its status."}</p>}
-              <div className={styles.actions}>
-                <button type="button" disabled={save.isPending} onClick={() => { setDecision(undefined); save.reset(); }}>Cancel</button>
-                {stale ? (
-                  <button type="button" onClick={() => { setDecision(undefined); save.reset(); query.refetch(); }}>Reload details</button>
-                ) : (
-                  <button type="submit" className={rejecting ? styles.reject : styles.primary}
-                    disabled={save.isPending || (rejecting && !reason.trim())}>
-                    {save.isPending ? "Saving…" : rejecting ? "Confirm rejection" : "Confirm approval"}
-                  </button>
-                )}
+          <button type="button" aria-label="Close application" disabled={save.isPending} onClick={onClose} className={dialogCloseButton}><AdminIcon name="close" /></button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-7 sm:py-6">
+          {query.isFetching ? <p role="status" className="py-10 text-center text-muted">Loading details…</p>
+            : query.isError ? (
+              <div role="alert" className={cn(alertBox, "flex flex-wrap items-center justify-between gap-3")}>
+                <span>Couldn’t load this application.</span>
+                <button type="button" onClick={() => query.refetch()} className={softButton}>Try again</button>
               </div>
-            </form>
-          ))}
-        </>
-      )}
+            ) : application && (
+              <div className="grid gap-5">
+                <section aria-labelledby="application-store-heading" className={dialogSection}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <ApplicantAvatar memberId={memberId} buyerId={application.buyerId} storeName={application.storeName} />
+                      <div className="min-w-0">
+                        <p className={fieldLabel}>Store</p>
+                        <h3 id="application-store-heading" className="mt-1 text-[1.02rem] leading-snug font-bold tracking-[-0.02em] wrap-anywhere">{application.storeName}</h3>
+                      </div>
+                    </div>
+                    <span className={cn(reviewBadge, reviewStatusTone(application.status))} data-status={application.status}>
+                      <span aria-hidden="true" className={reviewBadgeDot} />{application.status}
+                    </span>
+                  </div>
+                  <dl className="mt-4 grid gap-x-5 gap-y-4 border-t border-line pt-4 sm:grid-cols-2">
+                    <Detail label="Store description" className="sm:col-span-2">{application.description}</Detail>
+                    <Detail label="Contact">{application.contact}</Detail>
+                    <Detail label="Applicant ID"><span className="font-mono text-[0.82rem] wrap-anywhere">{application.buyerId}</span></Detail>
+                    <Detail label="Submitted"><time dateTime={application.createdAt}>{new Date(application.createdAt).toLocaleString()}</time></Detail>
+                    {application.reviewedAt && (
+                      <Detail label="Reviewed"><time dateTime={application.reviewedAt}>{new Date(application.reviewedAt).toLocaleString()}</time></Detail>
+                    )}
+                    {application.reason && (
+                      <div className="min-w-0 sm:col-span-2">
+                        <dt className={fieldLabel}>Feedback</dt>
+                        <dd className="mt-1.5 rounded-xl bg-panel px-3.5 py-3 text-[0.9rem] leading-relaxed font-medium whitespace-pre-wrap wrap-anywhere">{application.reason}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </section>
+                {application.status === "Pending" && (application.buyerId === memberId ? (
+                  <p className={cn(infoBox, "motion-safe:animate-enter")}>Another Admin must review your application.</p>
+                ) : !decision ? (
+                  <div className={cn(dialogActions, "motion-safe:animate-enter")}>
+                    <button type="button" onClick={() => setDecision("Rejected")} className={cn(dangerButton, actionButton)}><AdminIcon name="close" />Reject</button>
+                    <button type="button" onClick={() => setDecision("Approved")} className={cn(primaryButton, actionButton)}><AdminIcon name="check" />Approve</button>
+                  </div>
+                ) : (
+                  <form onSubmit={event => {
+                    event.preventDefault();
+                    if (save.isPending || stale || (rejecting && !reason.trim())) return;
+                    save.mutate(rejecting ? { status: "Rejected", reason: reason.trim() } : { status: "Approved" });
+                  }} className={cn(dialogSection, "grid gap-4 motion-safe:animate-enter")}>
+                    {rejecting ? (
+                      <div>
+                        <label htmlFor="reason" className="block font-[650]">Feedback for the applicant</label>
+                        <textarea id="reason" autoFocus required maxLength={1500} rows={4} value={reason} disabled={save.isPending}
+                          placeholder="Explain what needs to change before they reapply."
+                          onChange={event => setReason(event.target.value)} className={dialogTextarea} />
+                        <small className="mt-1 block text-right text-[0.84rem] text-muted">{reason.length} / 1,500 characters</small>
+                      </div>
+                    ) : (
+                      <p className={infoBox}>Approve this store and grant Seller access? The applicant’s current sessions will end.</p>
+                    )}
+                    {save.isError && <p role="alert" className={alertBox}>{save.error instanceof ApiError && save.error.status < 500
+                      ? save.error.message : "Couldn’t confirm the decision. Reload the application to check its status."}</p>}
+                    <div className={cn(dialogActions, "border-t border-line pt-4")}>
+                      <button type="button" disabled={save.isPending} onClick={() => { setDecision(undefined); save.reset(); }} className={softButton}>Cancel</button>
+                      {stale ? (
+                        <button type="button" onClick={() => { setDecision(undefined); save.reset(); query.refetch(); }} className={primaryButton}>Reload details</button>
+                      ) : (
+                        <button type="submit" className={cn(rejecting ? dangerButton : primaryButton, actionButton)}
+                          disabled={save.isPending || (rejecting && !reason.trim())}>
+                          {save.isPending ? "Saving…" : rejecting ? "Confirm rejection" : "Confirm approval"}
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                ))}
+              </div>
+            )}
+        </div>
+      </div>
     </dialog>
   );
 }

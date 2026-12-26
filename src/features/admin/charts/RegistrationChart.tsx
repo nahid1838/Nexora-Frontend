@@ -110,7 +110,7 @@ function RegistrationPlot({ registrations, max }: { registrations: Overview["reg
           <div className="absolute z-10" style={{ left, top, width: plotWidth, height: plotHeight }}>
             {points.map((point, index) => (
               <button key={point.month} type="button"
-                className="absolute top-0 h-full cursor-pointer rounded-xl outline-none transition-colors hover:bg-accent/5 focus-visible:bg-accent/10"
+                className="absolute top-0 h-full cursor-pointer rounded-xl outline-none transition-colors hover:bg-accent/5 motion-reduce:transition-none focus-visible:bg-accent/10"
                 style={{ left: clamp(point.x - slot / 2, 0, Math.max(plotWidth - slot, 0)), width: slot }}
                 onPointerEnter={() => setHovered(index)}
                 onPointerLeave={() => setHovered(current => current === index ? null : current)}

@@ -24,11 +24,10 @@ function CategoryDonut({ groups, total }: { groups: Overview["categories"]; tota
   const active = hovered ?? focused;
 
   const gap = groups.length > 1 ? 2.2 : 0;
-  let cursor = 0;
+  const percentages = groups.map(group => group.count / total * 100);
   const segments = groups.map((group, index) => {
-    const percent = group.count / total * 100;
-    const start = cursor;
-    cursor += percent;
+    const percent = percentages[index] ?? 0;
+    const start = percentages.slice(0, index).reduce((sum, value) => sum + value, 0);
     return {
       ...group,
       index,
@@ -53,7 +52,7 @@ function CategoryDonut({ groups, total }: { groups: Overview["categories"]; tota
               return (
                 <motion.circle key={segment.index} cx="100" cy="100" r="78" fill="none" pathLength={100}
                   stroke={segment.color} strokeWidth={isActive ? 31 : 24} strokeDashoffset={-segment.offset}
-                  className="cursor-pointer transition-[stroke-width] duration-200"
+                  className="cursor-pointer transition-[stroke-width] duration-200 motion-reduce:transition-none"
                   initial={reduced ? false : { strokeDasharray: "0 100", opacity: 0 }}
                   animate={{ strokeDasharray: `${segment.arc} ${100 - segment.arc}`, opacity: dimmed ? 0.32 : 1 }}
                   transition={{
@@ -101,7 +100,7 @@ function CategoryDonut({ groups, total }: { groups: Overview["categories"]; tota
             return (
               <li key={segment.index}>
                 <button type="button"
-                  className={"flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[0.82rem] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/50 " + (isActive ? "bg-canvas" : "hover:bg-canvas/70")}
+                  className={"flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[0.82rem] outline-none transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-accent/50 " + (isActive ? "bg-canvas" : "hover:bg-canvas/70")}
                   onMouseEnter={() => setHovered(segment.index)}
                   onMouseLeave={() => setHovered(current => current === segment.index ? null : current)}
                   onFocus={() => setFocused(segment.index)}

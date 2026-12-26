@@ -126,7 +126,7 @@ function RevenuePlot({ sales, max }: { sales: Overview["sales"]; max: number }) 
             <div className="absolute z-10" style={{ left, top, width: plotWidth, height: plotHeight }}>
               {bars.map(bar => (
                 <button key={bar.month} type="button"
-                  className="absolute top-0 h-full cursor-pointer rounded-xl outline-none transition-colors hover:bg-accent/5 focus-visible:bg-accent/10"
+                  className="absolute top-0 h-full cursor-pointer rounded-xl outline-none transition-colors hover:bg-accent/5 motion-reduce:transition-none focus-visible:bg-accent/10"
                   style={{ left: slot * bar.index, width: slot }}
                   onPointerEnter={() => setHovered(bar.index)}
                   onPointerLeave={() => setHovered(current => current === bar.index ? null : current)}

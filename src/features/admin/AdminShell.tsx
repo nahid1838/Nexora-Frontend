@@ -33,7 +33,7 @@ const avatarTone =
   "grid size-11 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--active),color-mix(in_srgb,var(--active)_64%,#9aa0ff))] text-sm font-semibold text-white shadow-[0_6px_16px_rgba(74,79,230,0.34)]";
 
 const iconButton =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line/80 bg-canvas/60 text-ink transition-colors hover:border-accent/45 hover:bg-canvas hover:text-accent";
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line/80 bg-canvas/60 text-ink transition-colors hover:border-accent/45 hover:bg-canvas hover:text-accent motion-reduce:transition-none";
 
 function activePage(path: string) {
   const products = dashboard + "/products";
@@ -52,7 +52,7 @@ function Navigation({ close }: { close?: () => void }) {
           </span>
         </Link>
         {close && (
-          <button aria-label="Close navigation" onClick={close} className={iconButton}>
+          <button type="button" aria-label="Close navigation" onClick={close} className={iconButton}>
             <AdminIcon name="close" />
           </button>
         )}
@@ -66,7 +66,7 @@ function Navigation({ close }: { close?: () => void }) {
             {section.links.map(link => (
               <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined}
                 title={link.label} onClick={close}
-                className="flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-[0.92rem] font-medium text-muted transition-colors duration-200 hover:bg-canvas hover:text-ink aria-[current=page]:bg-active aria-[current=page]:text-white aria-[current=page]:shadow-[0_10px_22px_rgba(74,79,230,0.36)] lg:group-data-[collapsed=true]:justify-center lg:group-data-[collapsed=true]:px-0">
+                className="flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-[0.92rem] font-medium text-muted transition-colors duration-200 hover:bg-canvas hover:text-ink motion-reduce:transition-none aria-[current=page]:bg-active aria-[current=page]:text-white aria-[current=page]:shadow-[0_10px_22px_rgba(74,79,230,0.36)] lg:group-data-[collapsed=true]:justify-center lg:group-data-[collapsed=true]:px-0">
                 <AdminIcon name={link.icon} />
                 <span className="truncate lg:group-data-[collapsed=true]:sr-only">{link.label}</span>
               </Link>
@@ -151,9 +151,9 @@ export function AdminShell({ name, image, initialTheme, children }: Props) {
         </dialog>
         <div className="min-w-0">
           <header className="sticky top-[var(--gap)] z-30 mb-[var(--gap)] flex items-center gap-3 rounded-[1.5rem] border border-line/80 bg-panel/85 px-3 py-2.5 text-ink shadow-[var(--shadow-sm)] backdrop-blur-xl max-[741px]:gap-2">
-            <button className={cn(iconButton, "lg:hidden")} aria-label="Open navigation" aria-haspopup="dialog"
+            <button type="button" className={cn(iconButton, "lg:hidden")} aria-label="Open navigation" aria-haspopup="dialog"
               onClick={() => drawer.current?.showModal()}><AdminIcon name="menu" /></button>
-            <button className={cn(iconButton, "hidden lg:grid")} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            <button type="button" className={cn(iconButton, "hidden lg:grid")} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><AdminIcon name="sidebar" /></button>
             <div className="mr-auto min-w-0">
               <h1 className="truncate text-[clamp(1.15rem,2.2vw,1.65rem)] leading-tight font-bold tracking-[-0.045em]">
@@ -161,7 +161,7 @@ export function AdminShell({ name, image, initialTheme, children }: Props) {
               </h1>
               <LocalDate />
             </div>
-            <button onClick={toggleTheme} title="Toggle light and dark mode" className={iconButton}>
+            <button type="button" onClick={toggleTheme} title="Toggle light and dark mode" className={iconButton}>
               <span className="group-data-[theme=dark]:hidden dark:group-data-[theme=system]:hidden">
                 <AdminIcon name="moon" /><span className="sr-only">Use dark mode</span>
               </span>
@@ -169,8 +169,8 @@ export function AdminShell({ name, image, initialTheme, children }: Props) {
                 <AdminIcon name="sun" /><span className="sr-only">Use light mode</span>
               </span>
             </button>
-            <button
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-transparent p-0.5 pr-2 text-left transition-colors hover:border-line/80 hover:bg-canvas/70 max-[741px]:pr-0.5"
+            <button type="button"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-transparent p-0.5 pr-2 text-left transition-colors hover:border-line/80 hover:bg-canvas/70 motion-reduce:transition-none max-[741px]:pr-0.5"
               popoverTarget="admin-profile" aria-label={"Account menu for " + name}>
               <UserAvatar name={name} image={image} className={avatarTone} size={44} />
               <span className="hidden max-w-[13vw] min-w-0 min-[741px]:block">
@@ -184,7 +184,7 @@ export function AdminShell({ name, image, initialTheme, children }: Props) {
             className={cn(
               "fixed top-[calc(var(--gap)+4.5rem)] right-[var(--gap)] bottom-auto left-auto m-0 w-72 max-w-[80vw] rounded-[1.4rem] border border-line bg-panel p-2 text-ink shadow-[var(--shadow-lg)]",
               "motion-safe:open:animate-enter",
-              "[&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-between [&>a]:rounded-xl [&>a]:px-3 [&>a]:text-sm [&>a]:font-medium [&>a]:text-ink [&>a]:transition-colors [&>a:hover]:bg-canvas [&>a:hover]:text-accent",
+              "[&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-between [&>a]:rounded-xl [&>a]:px-3 [&>a]:text-sm [&>a]:font-medium [&>a]:text-ink [&>a]:transition-colors [&>a:hover]:bg-canvas [&>a:hover]:text-accent motion-reduce:[&>a]:transition-none",
               "[&>button]:flex! [&>button]:min-h-11! [&>button]:w-full! [&>button]:items-center! [&>button]:justify-between! [&>button]:rounded-xl! [&>button]:bg-transparent! [&>button]:px-3! [&>button]:py-2.5! [&>button]:text-left! [&>button]:text-sm! [&>button]:font-medium! [&>button]:text-[var(--rose)]! [&>button]:hover:bg-[color-mix(in_srgb,var(--rose)_10%,var(--panel))]!",
             )}>
             <div className="mb-1 flex items-center gap-3 border-b border-line px-2 pt-1 pb-3">
@@ -199,7 +199,7 @@ export function AdminShell({ name, image, initialTheme, children }: Props) {
           </div>
           <main className="min-w-0">
             <motion.div key={path} initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
+              transition={{ duration: reduced ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}>
               {children}
             </motion.div>
           </main>

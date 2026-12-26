@@ -129,8 +129,8 @@ function OverviewError({ onRetry }: { onRetry: () => void }) {
           <h2 className="text-xl font-bold tracking-[-0.035em] text-ink">Statistics unavailable</h2>
           <p role="alert" className="mt-2 text-sm leading-relaxed text-muted">We couldn’t load the latest marketplace data.</p>
         </div>
-        <button onClick={onRetry}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-active px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(74,79,230,0.32)] transition-opacity duration-200 hover:opacity-90">
+        <button type="button" onClick={onRetry}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-active px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(74,79,230,0.32)] transition-opacity duration-200 hover:opacity-90 motion-reduce:transition-none">
           <AdminIcon name="refresh" /> Try again
         </button>
       </div>
@@ -204,11 +204,11 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
               transition={{ duration: reduced ? 0 : 0.42, delay: reduced ? 0 : 0.06 + index * 0.05, ease }}
               className={cn(
                 "relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[1.45rem] p-4",
-                "transition-[transform,box-shadow,border-color] duration-300",
+                "transition-[transform,box-shadow,border-color] duration-300 motion-reduce:transition-none",
                 !reduced && "hover:-translate-y-1",
                 card.span,
                 featured
-                  ? "bg-[linear-gradient(135deg,var(--active),color-mix(in_srgb,var(--active)_72%,#8b8fff))] text-white shadow-[0_18px_40px_-18px_rgba(74,79,230,0.65)] hover:shadow-[0_24px_48px_-18px_rgba(74,79,230,0.7)] sm:p-6"
+                  ? "bg-[linear-gradient(135deg,var(--active),color-mix(in_srgb,var(--active)_85%,#8b8fff))] text-white shadow-[0_18px_40px_-18px_rgba(74,79,230,0.65)] hover:shadow-[0_24px_48px_-18px_rgba(74,79,230,0.7)] sm:p-6"
                   : cn("border border-line/80 bg-panel shadow-[var(--shadow-sm)] hover:border-accent/30 hover:shadow-[var(--shadow-md)] sm:p-5", tone?.surface),
               )}>
               {featured && (
@@ -227,7 +227,7 @@ export function AdminAnalytics({ memberId }: { memberId: string }) {
               )}>
                 {card.money ? price(card.value) : card.value.toLocaleString("en-US")}
               </dd>
-              <dd className={cn("mt-2 text-xs leading-relaxed", featured ? "text-white/75" : "text-muted")}>
+              <dd className={cn("mt-2 text-xs leading-relaxed", featured ? "text-white" : "text-muted")}>
                 {card.detail}
               </dd>
             </motion.div>

@@ -3,20 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { price } from "@/components/marketplace/ProductCard";
+import { cn } from "@/lib/utils";
 import { AdminIcon } from "../AdminIcon";
+import {
+  bodyCell, clearButton, compactControl, countPill, directoryHeading, directoryPanel, directoryTitle,
+  emptyState, emptyTile, emptyTitle, filterSelect, headCell, listRow, pageButton, paginationBar,
+  positiveTone, searchBox, searchField, selectActive, selectIdle, softButton, statusBadge, statusTone,
+  viewButton, viewChevron,
+} from "../ui";
 import { joined } from "../users/UserIdentity";
 import { OrderDialog } from "./OrderDialog";
 import { listOrders, orderStatuses, searchableOrderTerm } from "./ordersApi";
-import styles from "../users/users.module.css";
 
 const defaults = { q: "", status: "", page: 1 };
 
-// Failed and cancelled read as red; everything outside the settled states reads as muted.
-function tone(status: string) {
-  if (status === "Failed" || status === "Cancelled") return { color: "var(--red)" };
-  if (status === "Completed" || status === "Paid") return undefined;
-  return { color: "var(--muted)" };
-}
+const toolbar = "mb-[1.4rem] grid grid-cols-[minmax(12rem,1fr)_auto_auto] gap-3 @max-[760px]:grid-cols-[minmax(0,1fr)_auto] @max-[760px]:gap-2 @max-[420px]:grid-cols-2";
+const resetButton = cn(softButton, compactControl, "@max-[420px]:col-span-full");
+const statusLabel = cn(statusBadge, positiveTone);
+const table = "w-full table-fixed border-separate border-spacing-0 text-left @max-[760px]:block";
 
 export function AdminOrders({ memberId }: { memberId: string }) {
   const [filters, setFilters] = useState(defaults);
@@ -63,18 +67,18 @@ export function AdminOrders({ memberId }: { memberId: string }) {
   }
 
   return (
-    <section className={styles.directory} aria-labelledby="orders-title">
-      <div className={styles.heading}>
-        <h2 id="orders-title">Orders</h2>
-        {result && !query.isError && <span role="status">{updating ? "Searching…" :
+    <section className={cn(directoryPanel, "@container")} aria-labelledby="orders-title">
+      <div className={directoryHeading}>
+        <h2 id="orders-title" className={directoryTitle}>Orders</h2>
+        {result && !query.isError && <span role="status" className={countPill}>{updating ? "Searching…" :
           result.meta.total + (result.meta.total === 1 ? " order" : " orders")}</span>}
       </div>
-      <form role="search" className={styles.toolbar} onSubmit={event => {
+      <form role="search" className={toolbar} onSubmit={event => {
         event.preventDefault();
         if (ready) update({ q: keyword });
       }}>
-        <div className={styles.search}>
-          <label htmlFor="order-search"><AdminIcon name="search" /></label>
+        <div className={searchBox}>
+          <label htmlFor="order-search" className="cursor-text text-muted group-focus-within:text-accent"><AdminIcon name="search" /></label>
           <input id="order-search" ref={searchInput} type="search" aria-label="Search by order ID or buyer email"
             placeholder="Order ID or buyer email" autoComplete="off" spellCheck={false}
             onKeyDown={event => {
@@ -83,65 +87,87 @@ export function AdminOrders({ memberId }: { memberId: string }) {
             maxLength={100} value={search} onChange={event => {
               setSearch(event.target.value);
               if (!event.target.value.trim()) update({ q: "" });
-            }} />
-          {search && <button type="button" aria-label="Clear search" onClick={clearSearch}>
+            }} className={searchField} />
+          {search && <button type="button" aria-label="Clear search" onClick={clearSearch} className={clearButton}>
             <AdminIcon name="close" />
           </button>}
         </div>
         <select aria-label="Filter by status" value={filters.status}
-          onChange={e => update({ status: e.target.value, q: ready ? keyword : filters.q })}>
+          onChange={e => update({ status: e.target.value, q: ready ? keyword : filters.q })}
+          className={cn(filterSelect, filters.status ? selectActive : selectIdle, "@max-[420px]:col-span-full")}>
           <option value="">All statuses</option>
           {orderStatuses.map(status => <option key={status} value={status}>{status}</option>)}
         </select>
-        <button type="button" onClick={reset}>Reset</button>
+        <button type="button" onClick={reset} className={resetButton}>Reset</button>
       </form>
-      {keyword && !ready && <p className={styles.hint} role="status">Enter a full order ID or a buyer email.</p>}
-      {query.isPending ? <p className={styles.message} role="status">Loading orders…</p>
-        : query.isError ? <div className={styles.message} role="alert">Couldn’t load orders.
-          <button onClick={() => query.refetch()}>Try again</button></div>
-        : result && !result.data.length ? (
-          <div className={styles.message} role="status">
-            {page > 1 ? <>No more orders. <button onClick={() => update({ page: 1 })}>First page</button></>
-              : <>No matching orders. <button onClick={reset}>Clear filters</button></>}
+      {keyword && !ready && <p className="text-[0.81rem] text-muted" role="status">Enter a full order ID or a buyer email.</p>}
+      {query.isPending ? <p className={emptyState} role="status">Loading orders…</p>
+        : query.isError ? (
+          <div className={emptyState} role="alert">
+            <span className="text-red">Couldn’t load orders.</span>
+            <button type="button" onClick={() => query.refetch()} className={softButton}>Try again</button>
+          </div>
+        ) : result && !result.data.length ? (
+          <div className={emptyState} role="status">
+            <span className={emptyTile}><AdminIcon name="box" /></span>
+            {page > 1 ? (
+              <>
+                <h3 className={emptyTitle}>No more orders</h3>
+                <button type="button" onClick={() => update({ page: 1 })} className={softButton}>First page</button>
+              </>
+            ) : (
+              <>
+                <h3 className={emptyTitle}>No matching orders</h3>
+                <button type="button" onClick={reset} className={softButton}>Clear filters</button>
+              </>
+            )}
           </div>
         ) : result && (
           <>
-            <table className={styles.table} aria-busy={updating}>
+            <table className={table} aria-busy={updating}>
               <caption className="sr-only">Marketplace orders, newest first</caption>
-              <thead>
+              <thead className="@max-[760px]:sr-only">
                 <tr>
-                  <th style={{ width: "24%" }}>Order</th>
-                  <th style={{ width: "21%" }}>Buyer</th>
-                  <th style={{ width: "12.5%" }}>Status</th>
-                  <th style={{ width: "12.5%" }}>Payment</th>
-                  <th style={{ width: "9%" }}>Total</th>
-                  <th style={{ width: "11%" }}>Placed</th>
-                  <th>Details</th>
+                  <th style={{ width: "24%" }} className={headCell}>Order</th>
+                  <th style={{ width: "21%" }} className={headCell}>Buyer</th>
+                  <th style={{ width: "12.5%" }} className={headCell}>Status</th>
+                  <th style={{ width: "12.5%" }} className={headCell}>Payment</th>
+                  <th style={{ width: "9%" }} className={headCell}>Total</th>
+                  <th style={{ width: "11%" }} className={headCell}>Placed</th>
+                  <th className={headCell}>Details</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={cn("transition-opacity duration-150 motion-reduce:transition-none @max-[760px]:block", updating && "opacity-[0.68]")}>
                 {result.data.map(order => (
-                  <tr key={order.id}>
-                    <td style={{ overflowWrap: "anywhere" }}><code>{order.id}</code></td>
-                    <td style={{ overflowWrap: "anywhere" }}>{order.buyerEmail}</td>
-                    <td style={{ overflowWrap: "anywhere" }}><span className={styles.status} style={tone(order.status)}>{order.status}</span></td>
-                    <td style={{ overflowWrap: "anywhere" }}><span className={styles.status} style={tone(order.paymentStatus)}>{order.paymentStatus}</span></td>
-                    <td>{price(order.total)}</td>
-                    <td><span className={styles.mobileLabel}>Placed </span><time dateTime={order.createdAt}>{joined(order.createdAt)}</time></td>
-                    <td>
-                      <button disabled={updating} aria-label={"View order " + order.id} onClick={() => setSelected(order.id)}>
-                        View <AdminIcon name="chevron" />
+                  <tr key={order.id} className={listRow}>
+                    <td className={cn(bodyCell, "wrap-anywhere @max-[760px]:w-full")}><code>{order.id}</code></td>
+                    <td className={cn(bodyCell, "wrap-anywhere")}>{order.buyerEmail}</td>
+                    <td className={cn(bodyCell, "wrap-anywhere")}>
+                      <span className={statusLabel} style={statusTone(order.status)}>
+                        <span aria-hidden="true" className="size-[0.48rem] shrink-0 rounded-full bg-current" />{order.status}
+                      </span>
+                    </td>
+                    <td className={cn(bodyCell, "wrap-anywhere @max-[420px]:basis-full")}>
+                      <span className={statusLabel} style={statusTone(order.paymentStatus)}>
+                        <span aria-hidden="true" className="size-[0.48rem] shrink-0 rounded-full bg-current" />{order.paymentStatus}
+                      </span>
+                    </td>
+                    <td className={bodyCell}>{price(order.total)}</td>
+                    <td className={bodyCell}><span className="hidden @max-[760px]:inline">Placed </span><time dateTime={order.createdAt}>{joined(order.createdAt)}</time></td>
+                    <td className={cn(bodyCell, "w-[6.3rem] text-right @max-[760px]:ml-auto @max-[760px]:w-auto @max-[420px]:ml-0 @max-[420px]:w-full")}>
+                      <button type="button" disabled={updating} aria-label={"View order " + order.id} onClick={() => setSelected(order.id)} className={viewButton}>
+                        View <span className={viewChevron}><AdminIcon name="chevron" /></span>
                       </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <div className={styles.pagination}>
-              <button disabled={updating || page === 1} onClick={() => update({ page: page - 1 })}>Previous</button>
+            <nav className={paginationBar} aria-label="Order pages">
+              <button type="button" disabled={updating || page === 1} onClick={() => update({ page: page - 1 })} className={pageButton}>Previous</button>
               <span>Page {result.meta.page} of {result.meta.totalPages}</span>
-              <button disabled={updating || page >= result.meta.totalPages} onClick={() => update({ page: page + 1 })}>Next</button>
-            </div>
+              <button type="button" disabled={updating || page >= result.meta.totalPages} onClick={() => update({ page: page + 1 })} className={pageButton}>Next</button>
+            </nav>
           </>
         )}
       {selected && <OrderDialog memberId={memberId} orderId={selected} close={() => setSelected("")} />}
