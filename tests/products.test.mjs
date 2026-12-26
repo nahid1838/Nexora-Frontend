@@ -114,10 +114,11 @@ test("the homepage renders approved catalog results, empty data and errors separ
   assert.equal(html.match(/↗ Trending<\/span>/g)?.length, 4);
   assert.equal(html.match(/aria-label="Visit Store for /g)?.length, 5);
   assert.match(html, /href="\/explore\?sort=best#discover"/);
-  assert.match(html, /href="\/\?creatorPage=1#creators"/);
+  assert.match(html, /href="\/creators"/);
   assert.match(html, /Example Studio/);
   assert.match(html, /aria-labelledby="trending-title"[^]*?View Details for Test collection 0/);
-  assert.match(await home("?creatorPage=1"), /Show featured/);
+  assert.doesNotMatch(await home("?creatorPage=1"), /Show featured/);
+  assert.match(await home("creators"), /Meet the/);
   await home("?sellerId=" + products[0].id);
   assert.ok(paths.includes(defaultPath + "&sellerId=" + products[0].id));
   await t.test("search restores the keyword and keeps it in category and shortcut links", async () => {

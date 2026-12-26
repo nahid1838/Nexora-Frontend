@@ -11,7 +11,7 @@ import styles from "@/components/marketplace/Discovery.module.css";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   // Both sections read the same response without delaying the hero.
-  const highlightsPromise = getHighlights(searchParams);
+  const highlightsPromise = getHighlights();
   return (
     <main className={styles.market}>
       <MarketplaceHero />

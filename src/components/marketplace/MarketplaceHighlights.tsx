@@ -13,7 +13,7 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
     </div>
   );
 
-  const { trending, creators, moreCreators, page } = highlights;
+  const { trending, creators } = highlights;
   return (
     <div className={styles.highlights} id="highlights">
       <section aria-labelledby="trending-title">
@@ -29,9 +29,8 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
       </section>
       <section id="creators" aria-labelledby="creators-title">
         <div className={styles.heading}>
-          <h2 id="creators-title">{page ? "All" : "Featured"} <span>Creators</span></h2>
-          {page ? <Link href="/#creators">Show featured</Link> :
-            <Link href="/?creatorPage=1#creators" aria-label="View all creators">View All →</Link>}
+          <h2 id="creators-title">Featured <span>Creators</span></h2>
+          <Link href="/creators" aria-label="View all creators">View All →</Link>
         </div>
         {creators.length ? (
           <ul className={styles.creators}>
@@ -46,12 +45,6 @@ export async function MarketplaceHighlights({ highlightsPromise }: HighlightsPro
             ))}
           </ul>
         ) : <p className={styles.empty}>Meet our creators here once their first products are approved.</p>}
-        {page > 0 && (page > 1 || moreCreators) && (
-          <nav aria-label="Creator pages" className={styles.pages}>
-            {page > 1 && <Link href={"/?creatorPage=" + (page - 1) + "#creators"}>Previous</Link>}
-            {moreCreators && <Link href={"/?creatorPage=" + (page + 1) + "#creators"}>Next</Link>}
-          </nav>
-        )}
       </section>
     </div>
   );

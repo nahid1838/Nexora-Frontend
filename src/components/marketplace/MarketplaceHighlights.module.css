@@ -127,11 +127,14 @@
   .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .creators { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 39.99rem) {
+  .products { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 35rem) {
   .creators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 22rem) {
-  .products, .creators { grid-template-columns: minmax(0, 1fr); }
+  .creators { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .creator, .creator a span { transition: transform .18s ease; }
